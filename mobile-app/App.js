@@ -7015,6 +7015,22 @@ export default function App() {
           <Text style={styles.quickActionTitle}>Neural AI</Text>
           <Text style={styles.quickActionSubtitle}>Query system</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity style={styles.quickActionCard} onPress={() => initiateWebRTCCall({ id: 'admin', name: 'Master Admin' }, 'video')}>
+          <View style={styles.quickActionIconBox}>
+            <Text style={styles.quickActionIconText}>📹</Text>
+          </View>
+          <Text style={styles.quickActionTitle}>Video Call</Text>
+          <Text style={styles.quickActionSubtitle}>Visual Link</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.quickActionCard} onPress={toggleScreenShare}>
+          <View style={styles.quickActionIconBox}>
+            <Text style={styles.quickActionIconText}>📲</Text>
+          </View>
+          <Text style={styles.quickActionTitle}>Screen Share</Text>
+          <Text style={styles.quickActionSubtitle}>Data Stream</Text>
+        </TouchableOpacity>
         <TouchableOpacity style={styles.quickActionCard} onPress={() => Alert.alert('Transmissions', 'Visual transmissions loading...')}>
           <View style={styles.quickActionIconBox}>
             <Text style={styles.quickActionIconText}>◉</Text>
