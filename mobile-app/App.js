@@ -35,6 +35,14 @@ import { Audio } from 'expo-av';
 import { captureRef } from 'react-native-view-shot';
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import auth from '@react-native-firebase/auth';
+import database from '@react-native-firebase/database';
+import {
+  RTCPeerConnection,
+  RTCIceCandidate,
+  RTCSessionDescription,
+  RTCView,
+  mediaDevices,
+} from 'react-native-webrtc';
 
 // Configure notifications
 Notifications.setNotificationHandler({
@@ -284,86 +292,86 @@ const ADMIN_EMAIL = "admin@ganitaprakash.com";
 
 // Indian Festival Calendar 2026 - Complete Festival List
 const indianFestivals2026 = [
-    { date: "01-01", name: "New Year's Day", wish: "Happy New Year 2026! Wishing you success in your studies!", emoji: "🎉", color: "#FFD700" },
-    { date: "01-13", name: "Lohri", wish: "Happy Lohri! May the bonfire bring warmth and prosperity!", emoji: "🔥", color: "#FF6B35" },
-    { date: "01-14", name: "Pongal / Makar Sankranti", wish: "Happy Pongal! Happy Makar Sankranti! May the harvest bring abundance!", emoji: "🌾", color: "#FFA500" },
-    { date: "01-20", name: "Guru Gobind Singh Jayanti", wish: "Happy Guru Gobind Singh Jayanti! May courage guide your path!", emoji: "🙏", color: "#FF9933" },
-    { date: "01-23", name: "Basant Panchami / Saraswati Puja", wish: "Happy Basant Panchami! May Goddess Saraswati bless you with knowledge!", emoji: "📚", color: "#FFFF00" },
-    { date: "01-26", name: "Republic Day", wish: "Happy Republic Day! Jai Hind! Proud to be Indian!", emoji: "🇮🇳", color: "#FF9933" },
-    { date: "02-15", name: "Maha Shivaratri", wish: "Om Namah Shivaya! Happy Maha Shivaratri!", emoji: "🔱", color: "#9B59B6" },
-    { date: "03-03", name: "Holika Dahan", wish: "Happy Holika Dahan! May evil be destroyed!", emoji: "🔥", color: "#E74C3C" },
-    { date: "03-04", name: "Holi", wish: "Happy Holi! May your life be filled with colors of joy!", emoji: "🎨", color: "#E91E63" },
-    { date: "03-19", name: "Ugadi / Gudi Padwa", wish: "Happy Ugadi! Happy Gudi Padwa! Shubh New Year!", emoji: "🌸", color: "#FF69B4" },
-    { date: "03-20", name: "Cheti Chand", wish: "Happy Cheti Chand! Sindhi New Year wishes!", emoji: "🌊", color: "#00CED1" },
-    { date: "03-21", name: "Eid ul-Fitr", wish: "Eid Mubarak! Wishing you peace and happiness!", emoji: "🌙", color: "#2ECC71" },
-    { date: "03-26", name: "Ram Navami", wish: "Happy Ram Navami! Jai Shri Ram!", emoji: "🏹", color: "#FF8C00" },
-    { date: "03-31", name: "Mahavir Jayanti", wish: "Happy Mahavir Jayanti! May truth guide your path!", emoji: "🙏", color: "#FFD700" },
-    { date: "04-02", name: "Hanuman Jayanti", wish: "Happy Hanuman Jayanti! Jai Bajrang Bali!", emoji: "🐒", color: "#FF4500" },
-    { date: "04-03", name: "Good Friday", wish: "Blessed Good Friday! May peace be with you!", emoji: "✝️", color: "#8B4513" },
-    { date: "04-05", name: "Easter Sunday", wish: "Happy Easter! May joy and hope fill your heart!", emoji: "🐣", color: "#FFB6C1" },
-    { date: "04-14", name: "Baisakhi / Ambedkar Jayanti", wish: "Happy Baisakhi! Happy Ambedkar Jayanti!", emoji: "🌾", color: "#F1C40F" },
-    { date: "05-01", name: "Buddha Purnima", wish: "Happy Buddha Purnima! May wisdom light your way!", emoji: "🪷", color: "#9B59B6" },
-    { date: "05-28", name: "Eid ul-Adha", wish: "Eid Mubarak! Wishing you joy and prosperity!", emoji: "🌙", color: "#2ECC71" },
-    { date: "07-16", name: "Jagannath Rath Yatra", wish: "Happy Rath Yatra! Jai Jagannath!", emoji: "🛕", color: "#E67E22" },
-    { date: "07-29", name: "Guru Purnima", wish: "Happy Guru Purnima! Salute to all teachers!", emoji: "👨‍🏫", color: "#8E44AD" },
-    { date: "08-15", name: "Independence Day", wish: "Happy Independence Day! Jai Hind!", emoji: "🇮🇳", color: "#138808" },
-    { date: "08-17", name: "Raksha Bandhan", wish: "Happy Raksha Bandhan! Celebrate the bond of love!", emoji: "🎀", color: "#E91E63" },
-    { date: "08-24", name: "Janmashtami", wish: "Happy Janmashtami! Jai Shri Krishna!", emoji: "🦚", color: "#3498DB" },
-    { date: "08-26", name: "Onam", wish: "Happy Onam! May King Mahabali bless you!", emoji: "🌺", color: "#F39C12" },
-    { date: "09-03", name: "Ganesh Chaturthi", wish: "Ganpati Bappa Morya! Happy Ganesh Chaturthi!", emoji: "🐘", color: "#E74C3C" },
-    { date: "10-02", name: "Gandhi Jayanti", wish: "Happy Gandhi Jayanti! Be the change you wish to see!", emoji: "🕊️", color: "#F5F5DC" },
-    { date: "10-07", name: "Sharad Navratri Begins", wish: "Shubh Navratri! May Goddess Durga bless you!", emoji: "🔱", color: "#E91E63" },
-    { date: "10-15", name: "Durga Puja Ashtami/Navami", wish: "Happy Durga Puja! Jai Maa Durga!", emoji: "🙏", color: "#E91E63" },
-    { date: "10-16", name: "Dussehra / Vijayadashami", wish: "Happy Dussehra! May good triumph over evil!", emoji: "🏹", color: "#FF6B35" },
-    { date: "10-25", name: "Karva Chauth", wish: "Happy Karva Chauth! May your love last forever!", emoji: "🌙", color: "#E91E63" },
-    { date: "11-02", name: "Dhanteras", wish: "Happy Dhanteras! May wealth and prosperity come to you!", emoji: "💰", color: "#FFD700" },
-    { date: "11-04", name: "Diwali", wish: "Happy Diwali! May your life shine bright with joy!", emoji: "🪔", color: "#FFD700" },
-    { date: "11-05", name: "Govardhan Puja", wish: "Happy Govardhan Puja! Jai Shri Krishna!", emoji: "⛰️", color: "#27AE60" },
-    { date: "11-06", name: "Bhai Dooj", wish: "Happy Bhai Dooj! Celebrate the bond of siblings!", emoji: "👫", color: "#E91E63" },
-    { date: "11-10", name: "Chhath Puja", wish: "Happy Chhath Puja! Jai Chhathi Maiya!", emoji: "🌅", color: "#FF6B35" },
-    { date: "11-14", name: "Children's Day", wish: "Happy Children's Day! Keep learning and growing!", emoji: "👧", color: "#3498DB" },
-    { date: "11-19", name: "Guru Nanak Jayanti", wish: "Happy Guru Nanak Jayanti! Waheguru Ji Ka Khalsa!", emoji: "🙏", color: "#FF9933" },
-    { date: "12-25", name: "Christmas", wish: "Merry Christmas! Wishing you joy and happiness!", emoji: "🎄", color: "#E74C3C" },
+  { date: "01-01", name: "New Year's Day", wish: "Happy New Year 2026! Wishing you success in your studies!", emoji: "🎉", color: "#FFD700" },
+  { date: "01-13", name: "Lohri", wish: "Happy Lohri! May the bonfire bring warmth and prosperity!", emoji: "🔥", color: "#FF6B35" },
+  { date: "01-14", name: "Pongal / Makar Sankranti", wish: "Happy Pongal! Happy Makar Sankranti! May the harvest bring abundance!", emoji: "🌾", color: "#FFA500" },
+  { date: "01-20", name: "Guru Gobind Singh Jayanti", wish: "Happy Guru Gobind Singh Jayanti! May courage guide your path!", emoji: "🙏", color: "#FF9933" },
+  { date: "01-23", name: "Basant Panchami / Saraswati Puja", wish: "Happy Basant Panchami! May Goddess Saraswati bless you with knowledge!", emoji: "📚", color: "#FFFF00" },
+  { date: "01-26", name: "Republic Day", wish: "Happy Republic Day! Jai Hind! Proud to be Indian!", emoji: "🇮🇳", color: "#FF9933" },
+  { date: "02-15", name: "Maha Shivaratri", wish: "Om Namah Shivaya! Happy Maha Shivaratri!", emoji: "🔱", color: "#9B59B6" },
+  { date: "03-03", name: "Holika Dahan", wish: "Happy Holika Dahan! May evil be destroyed!", emoji: "🔥", color: "#E74C3C" },
+  { date: "03-04", name: "Holi", wish: "Happy Holi! May your life be filled with colors of joy!", emoji: "🎨", color: "#E91E63" },
+  { date: "03-19", name: "Ugadi / Gudi Padwa", wish: "Happy Ugadi! Happy Gudi Padwa! Shubh New Year!", emoji: "🌸", color: "#FF69B4" },
+  { date: "03-20", name: "Cheti Chand", wish: "Happy Cheti Chand! Sindhi New Year wishes!", emoji: "🌊", color: "#00CED1" },
+  { date: "03-21", name: "Eid ul-Fitr", wish: "Eid Mubarak! Wishing you peace and happiness!", emoji: "🌙", color: "#2ECC71" },
+  { date: "03-26", name: "Ram Navami", wish: "Happy Ram Navami! Jai Shri Ram!", emoji: "🏹", color: "#FF8C00" },
+  { date: "03-31", name: "Mahavir Jayanti", wish: "Happy Mahavir Jayanti! May truth guide your path!", emoji: "🙏", color: "#FFD700" },
+  { date: "04-02", name: "Hanuman Jayanti", wish: "Happy Hanuman Jayanti! Jai Bajrang Bali!", emoji: "🐒", color: "#FF4500" },
+  { date: "04-03", name: "Good Friday", wish: "Blessed Good Friday! May peace be with you!", emoji: "✝️", color: "#8B4513" },
+  { date: "04-05", name: "Easter Sunday", wish: "Happy Easter! May joy and hope fill your heart!", emoji: "🐣", color: "#FFB6C1" },
+  { date: "04-14", name: "Baisakhi / Ambedkar Jayanti", wish: "Happy Baisakhi! Happy Ambedkar Jayanti!", emoji: "🌾", color: "#F1C40F" },
+  { date: "05-01", name: "Buddha Purnima", wish: "Happy Buddha Purnima! May wisdom light your way!", emoji: "🪷", color: "#9B59B6" },
+  { date: "05-28", name: "Eid ul-Adha", wish: "Eid Mubarak! Wishing you joy and prosperity!", emoji: "🌙", color: "#2ECC71" },
+  { date: "07-16", name: "Jagannath Rath Yatra", wish: "Happy Rath Yatra! Jai Jagannath!", emoji: "🛕", color: "#E67E22" },
+  { date: "07-29", name: "Guru Purnima", wish: "Happy Guru Purnima! Salute to all teachers!", emoji: "👨‍🏫", color: "#8E44AD" },
+  { date: "08-15", name: "Independence Day", wish: "Happy Independence Day! Jai Hind!", emoji: "🇮🇳", color: "#138808" },
+  { date: "08-17", name: "Raksha Bandhan", wish: "Happy Raksha Bandhan! Celebrate the bond of love!", emoji: "🎀", color: "#E91E63" },
+  { date: "08-24", name: "Janmashtami", wish: "Happy Janmashtami! Jai Shri Krishna!", emoji: "🦚", color: "#3498DB" },
+  { date: "08-26", name: "Onam", wish: "Happy Onam! May King Mahabali bless you!", emoji: "🌺", color: "#F39C12" },
+  { date: "09-03", name: "Ganesh Chaturthi", wish: "Ganpati Bappa Morya! Happy Ganesh Chaturthi!", emoji: "🐘", color: "#E74C3C" },
+  { date: "10-02", name: "Gandhi Jayanti", wish: "Happy Gandhi Jayanti! Be the change you wish to see!", emoji: "🕊️", color: "#F5F5DC" },
+  { date: "10-07", name: "Sharad Navratri Begins", wish: "Shubh Navratri! May Goddess Durga bless you!", emoji: "🔱", color: "#E91E63" },
+  { date: "10-15", name: "Durga Puja Ashtami/Navami", wish: "Happy Durga Puja! Jai Maa Durga!", emoji: "🙏", color: "#E91E63" },
+  { date: "10-16", name: "Dussehra / Vijayadashami", wish: "Happy Dussehra! May good triumph over evil!", emoji: "🏹", color: "#FF6B35" },
+  { date: "10-25", name: "Karva Chauth", wish: "Happy Karva Chauth! May your love last forever!", emoji: "🌙", color: "#E91E63" },
+  { date: "11-02", name: "Dhanteras", wish: "Happy Dhanteras! May wealth and prosperity come to you!", emoji: "💰", color: "#FFD700" },
+  { date: "11-04", name: "Diwali", wish: "Happy Diwali! May your life shine bright with joy!", emoji: "🪔", color: "#FFD700" },
+  { date: "11-05", name: "Govardhan Puja", wish: "Happy Govardhan Puja! Jai Shri Krishna!", emoji: "⛰️", color: "#27AE60" },
+  { date: "11-06", name: "Bhai Dooj", wish: "Happy Bhai Dooj! Celebrate the bond of siblings!", emoji: "👫", color: "#E91E63" },
+  { date: "11-10", name: "Chhath Puja", wish: "Happy Chhath Puja! Jai Chhathi Maiya!", emoji: "🌅", color: "#FF6B35" },
+  { date: "11-14", name: "Children's Day", wish: "Happy Children's Day! Keep learning and growing!", emoji: "👧", color: "#3498DB" },
+  { date: "11-19", name: "Guru Nanak Jayanti", wish: "Happy Guru Nanak Jayanti! Waheguru Ji Ka Khalsa!", emoji: "🙏", color: "#FF9933" },
+  { date: "12-25", name: "Christmas", wish: "Merry Christmas! Wishing you joy and happiness!", emoji: "🎄", color: "#E74C3C" },
 ];
 
 const checkHolidayWish = () => {
-    const today = new Date();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    const dateStr = month + '-' + day;
-    const festival = indianFestivals2026.find(f => f.date === dateStr);
-    if (festival) {
-        return { isHoliday: true, name: festival.name, wish: festival.wish, emoji: festival.emoji, color: festival.color };
-    }
-    return { isHoliday: false, name: '', wish: '', emoji: '', color: '' };
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  const dateStr = month + '-' + day;
+  const festival = indianFestivals2026.find(f => f.date === dateStr);
+  if (festival) {
+    return { isHoliday: true, name: festival.name, wish: festival.wish, emoji: festival.emoji, color: festival.color };
+  }
+  return { isHoliday: false, name: '', wish: '', emoji: '', color: '' };
 };
 
 // Gemini Language Support
 const SUPPORTED_LANGUAGES = [
-    { code: 'en', name: 'English' },
-    { code: 'hi', name: 'Hindi' },
-    { code: 'te', name: 'Telugu' },
-    { code: 'ta', name: 'Tamil' },
-    { code: 'kn', name: 'Kannada' },
-    { code: 'ml', name: 'Malayalam' },
-    { code: 'mr', name: 'Marathi' },
-    { code: 'bn', name: 'Bengali' },
-    { code: 'gu', name: 'Gujarati' },
-    { code: 'pa', name: 'Punjabi' },
+  { code: 'en', name: 'English' },
+  { code: 'hi', name: 'Hindi' },
+  { code: 'te', name: 'Telugu' },
+  { code: 'ta', name: 'Tamil' },
+  { code: 'kn', name: 'Kannada' },
+  { code: 'ml', name: 'Malayalam' },
+  { code: 'mr', name: 'Marathi' },
+  { code: 'bn', name: 'Bengali' },
+  { code: 'gu', name: 'Gujarati' },
+  { code: 'pa', name: 'Punjabi' },
 ];
 
 // Chapter Media (Videos and PPTs from NotebookLM)
 const chapterMedia = {
-    1: { title: "Patterns in numbers", videoUrl: "https://drive.google.com/file/d/1G-gWjUd8hrmxyV-meLn6igquy5zTqx-i/preview", videoSummary: "Learn about number patterns and sequences.", pptUrl: "https://drive.google.com/file/d/1WbHMprNLt5JMQo0vVaC7_P7sTrR9Sxcd/preview", pptTitle: "The Hidden Architecture of Patterns", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 1 - Patterns in Mathematics" },
-    2: { title: "Lines and Angles", videoUrl: "https://drive.google.com/file/d/10NfjD3znlbJbcKo50R9AD5vLNuLCOB5H/preview", videoSummary: "Understanding lines, rays, and angles.", pptUrl: "https://drive.google.com/file/d/1fCIki-yVVW33e5_yQabafq8Sn7-Ue5Eu/preview", pptTitle: "From Point to Degree", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 2 - Lines and Angles" },
-    3: { title: "Number Play", videoUrl: "https://drive.google.com/file/d/1voVejm6eO6BtXm9AMIfLCPikVwGnHU8i/preview", videoSummary: "Explore number puzzles and patterns.", pptUrl: "https://drive.google.com/file/d/1KgJx2nQdc9t-xHsBjYzt11JgFzyeGQmm/preview", pptTitle: "The Secret Life of Numbers", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 3 - Number Play" },
-    4: { title: "Data Handling", videoUrl: "https://drive.google.com/file/d/1uWy_U2NrHjx1Riv0Z2NIANPj5XkMxmYD/preview", videoSummary: "Learn to collect and present data.", pptUrl: "https://drive.google.com/file/d/1vAHyCGcFtcdjTIzvasaCvOGYMblfujGg/preview", pptTitle: "Data Structure Visualize Integrity", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 4 - Data Handling and Presentation" },
-    5: { title: "Prime Time", videoUrl: "https://drive.google.com/file/d/1CJTbvE5vTVPJiFvt-_l1cv5mHr5g7JD2/preview", videoSummary: "Discover prime numbers and factors.", pptUrl: "https://drive.google.com/file/d/1-94wWynj-KJN4uU-1DzjSGtLPKO3Y32m/preview", pptTitle: "Prime Time A Game of Numbers", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 5 - Prime Time" },
-    6: { title: "Perimeter and Area", videoUrl: "https://drive.google.com/file/d/1rAjBngeOMaEiZ_tE4OM8Okviyqhbxkpo/preview", videoSummary: "Calculate perimeter and area.", pptUrl: "https://drive.google.com/file/d/11z7anMHhrCoG2309wuKuYhMXADdKlxbj/preview", pptTitle: "The Architect's Toolkit Mastering Space", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 6 - Perimeter and Area" },
-    7: { title: "Fractions", videoUrl: "https://drive.google.com/file/d/1HLz1i1ZzddZdnpsoyv7Zhoot_P80oaYm/preview", videoSummary: "Understanding fractions.", pptUrl: "https://drive.google.com/file/d/1ll8jPIypxn1Z_ISDHHSNxoMFQ0BqBodA/preview", pptTitle: "The Language of Parts", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 7 - Fractions" },
-    8: { title: "Playing with Constructions", videoUrl: "https://drive.google.com/file/d/1YuU0Cmx4CoeL2IgM6dsjS1zBCXoNG8cQ/preview", videoSummary: "Geometric constructions.", pptUrl: "https://drive.google.com/file/d/18oH6_9fkoIS2yCZ28qBTyGSW4-TkJlL_/preview", pptTitle: "The Geometer's Quest Precision and Art", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 8 - Playing with Constructions" },
-    9: { title: "Symmetry", videoUrl: "https://drive.google.com/file/d/14X50UAcCKYxgTmTxFxXtwUI74lK1YLOh/preview", videoSummary: "Line and rotational symmetry.", pptUrl: "https://drive.google.com/file/d/1YDvhdUNJ3nmUJilCex2uqIcsQ3-I0cnT/preview", pptTitle: "The Universal Blueprint of Symmetry", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 9 - Symmetry" },
-    10: { title: "The Other Side of Zero", videoUrl: "https://drive.google.com/file/d/1FN9nkTnWCOTYF6El54AEtWtd-NKsUiBD/preview", videoSummary: "Introduction to integers.", pptUrl: "https://drive.google.com/file/d/18dQvLG_a1EOM5uz3JZKehQ-yOgtkzsJD/preview", pptTitle: "The Other Side of Zero", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 10 - The Other Side of Zero" },
+  1: { title: "Patterns in numbers", videoUrl: "https://drive.google.com/file/d/1G-gWjUd8hrmxyV-meLn6igquy5zTqx-i/preview", videoSummary: "Learn about number patterns and sequences.", pptUrl: "https://drive.google.com/file/d/1WbHMprNLt5JMQo0vVaC7_P7sTrR9Sxcd/preview", pptTitle: "The Hidden Architecture of Patterns", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 1 - Patterns in Mathematics" },
+  2: { title: "Lines and Angles", videoUrl: "https://drive.google.com/file/d/10NfjD3znlbJbcKo50R9AD5vLNuLCOB5H/preview", videoSummary: "Understanding lines, rays, and angles.", pptUrl: "https://drive.google.com/file/d/1fCIki-yVVW33e5_yQabafq8Sn7-Ue5Eu/preview", pptTitle: "From Point to Degree", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 2 - Lines and Angles" },
+  3: { title: "Number Play", videoUrl: "https://drive.google.com/file/d/1voVejm6eO6BtXm9AMIfLCPikVwGnHU8i/preview", videoSummary: "Explore number puzzles and patterns.", pptUrl: "https://drive.google.com/file/d/1KgJx2nQdc9t-xHsBjYzt11JgFzyeGQmm/preview", pptTitle: "The Secret Life of Numbers", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 3 - Number Play" },
+  4: { title: "Data Handling", videoUrl: "https://drive.google.com/file/d/1uWy_U2NrHjx1Riv0Z2NIANPj5XkMxmYD/preview", videoSummary: "Learn to collect and present data.", pptUrl: "https://drive.google.com/file/d/1vAHyCGcFtcdjTIzvasaCvOGYMblfujGg/preview", pptTitle: "Data Structure Visualize Integrity", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 4 - Data Handling and Presentation" },
+  5: { title: "Prime Time", videoUrl: "https://drive.google.com/file/d/1CJTbvE5vTVPJiFvt-_l1cv5mHr5g7JD2/preview", videoSummary: "Discover prime numbers and factors.", pptUrl: "https://drive.google.com/file/d/1-94wWynj-KJN4uU-1DzjSGtLPKO3Y32m/preview", pptTitle: "Prime Time A Game of Numbers", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 5 - Prime Time" },
+  6: { title: "Perimeter and Area", videoUrl: "https://drive.google.com/file/d/1rAjBngeOMaEiZ_tE4OM8Okviyqhbxkpo/preview", videoSummary: "Calculate perimeter and area.", pptUrl: "https://drive.google.com/file/d/11z7anMHhrCoG2309wuKuYhMXADdKlxbj/preview", pptTitle: "The Architect's Toolkit Mastering Space", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 6 - Perimeter and Area" },
+  7: { title: "Fractions", videoUrl: "https://drive.google.com/file/d/1HLz1i1ZzddZdnpsoyv7Zhoot_P80oaYm/preview", videoSummary: "Understanding fractions.", pptUrl: "https://drive.google.com/file/d/1ll8jPIypxn1Z_ISDHHSNxoMFQ0BqBodA/preview", pptTitle: "The Language of Parts", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 7 - Fractions" },
+  8: { title: "Playing with Constructions", videoUrl: "https://drive.google.com/file/d/1YuU0Cmx4CoeL2IgM6dsjS1zBCXoNG8cQ/preview", videoSummary: "Geometric constructions.", pptUrl: "https://drive.google.com/file/d/18oH6_9fkoIS2yCZ28qBTyGSW4-TkJlL_/preview", pptTitle: "The Geometer's Quest Precision and Art", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 8 - Playing with Constructions" },
+  9: { title: "Symmetry", videoUrl: "https://drive.google.com/file/d/14X50UAcCKYxgTmTxFxXtwUI74lK1YLOh/preview", videoSummary: "Line and rotational symmetry.", pptUrl: "https://drive.google.com/file/d/1YDvhdUNJ3nmUJilCex2uqIcsQ3-I0cnT/preview", pptTitle: "The Universal Blueprint of Symmetry", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 9 - Symmetry" },
+  10: { title: "The Other Side of Zero", videoUrl: "https://drive.google.com/file/d/1FN9nkTnWCOTYF6El54AEtWtd-NKsUiBD/preview", videoSummary: "Introduction to integers.", pptUrl: "https://drive.google.com/file/d/18dQvLG_a1EOM5uz3JZKehQ-yOgtkzsJD/preview", pptTitle: "The Other Side of Zero", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 10 - The Other Side of Zero" },
 };
 
 // PDF Viewer HTML generator using PDF.js for inbuilt viewing
@@ -776,7 +784,7 @@ const openPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64, setPdfT
       Alert.alert('Coming Soon', 'PPT for this chapter will be available soon!');
       return;
     }
-    
+
     // Check if using Google Drive URL
     const media = chapterMedia[chapterId];
     if (media && media.pptUrl && media.pptUrl.includes('drive.google.com')) {
@@ -792,11 +800,11 @@ const openPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64, setPdfT
       }
       return;
     }
-    
+
     // Fallback to local PDF files
     // Show loading indicator
     Alert.alert('Loading', 'Opening PDF...', [], { cancelable: false });
-    
+
     // Try to load the PDF asset
     const pdfAssets = {
       1: require('./assets/ppts/chapter1_ppt.pdf'),
@@ -810,24 +818,24 @@ const openPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64, setPdfT
       9: require('./assets/ppts/chapter9_ppt.pdf'),
       10: require('./assets/ppts/chapter10_ppt.pdf'),
     };
-    
+
     const asset = Asset.fromModule(pdfAssets[chapterId]);
     await asset.downloadAsync();
-    
+
     const sourceUri = asset.localUri || asset.uri;
     const destUri = FileSystem.documentDirectory + `chapter${chapterId}.pdf`;
-    
+
     // Always copy fresh to avoid corruption
     try {
       await FileSystem.deleteAsync(destUri, { idempotent: true });
-    } catch (e) {}
+    } catch (e) { }
     await FileSystem.copyAsync({ from: sourceUri, to: destUri });
-    
+
     // Read PDF as base64 for inbuilt viewer
     const base64 = await FileSystem.readAsStringAsync(destUri, {
       encoding: FileSystem.EncodingType.Base64,
     });
-    
+
     // Show inbuilt PDF viewer
     if (setShowPdfViewer && setPdfBase64 && setPdfTitle) {
       setPdfBase64(base64);
@@ -841,7 +849,7 @@ const openPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64, setPdfT
   } catch (error) {
     console.log('PDF open error:', error);
     Alert.alert(
-      'PDF Error', 
+      'PDF Error',
       `Could not open ${title || 'Chapter ' + chapterId + ' PPT'}. Error: ${error.message}`,
       [{ text: 'OK' }]
     );
@@ -888,24 +896,24 @@ const openTextbookPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64,
       Alert.alert('Coming Soon', 'Textbook for this chapter will be available soon!');
       return;
     }
-    
+
     Alert.alert('Loading', 'Opening Textbook PDF...', [], { cancelable: false });
-    
+
     const asset = Asset.fromModule(textbookAssets[chapterId]);
     await asset.downloadAsync();
-    
+
     const sourceUri = asset.localUri || asset.uri;
     const destUri = FileSystem.documentDirectory + `textbook_chapter${chapterId}.pdf`;
-    
+
     try {
       await FileSystem.deleteAsync(destUri, { idempotent: true });
-    } catch (e) {}
+    } catch (e) { }
     await FileSystem.copyAsync({ from: sourceUri, to: destUri });
-    
+
     const base64 = await FileSystem.readAsStringAsync(destUri, {
       encoding: FileSystem.EncodingType.Base64,
     });
-    
+
     if (setShowPdfViewer && setPdfBase64 && setPdfTitle) {
       setPdfBase64(base64);
       setPdfTitle(title || `Chapter ${chapterId} Textbook`);
@@ -918,7 +926,7 @@ const openTextbookPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64,
   } catch (error) {
     console.log('Textbook PDF open error:', error);
     Alert.alert(
-      'PDF Error', 
+      'PDF Error',
       `Could not open ${title || 'Chapter ' + chapterId + ' Textbook'}. Error: ${error.message}`,
       [{ text: 'OK' }]
     );
@@ -938,7 +946,7 @@ const openVideo = async (chapterId, title, setShowVideoPlayer, setVideoBase64, s
       Alert.alert('Coming Soon', 'Video for this chapter will be available soon!');
       return;
     }
-    
+
     // Check if using Google Drive URL
     const media = chapterMedia[chapterId];
     if (media && media.videoUrl && media.videoUrl.includes('drive.google.com')) {
@@ -954,25 +962,25 @@ const openVideo = async (chapterId, title, setShowVideoPlayer, setVideoBase64, s
       }
       return;
     }
-    
+
     // Fallback to local video files
     Alert.alert('Loading', 'Opening Video...', [], { cancelable: false });
-    
+
     const asset = Asset.fromModule(videoAssets[chapterId]);
     await asset.downloadAsync();
-    
+
     const sourceUri = asset.localUri || asset.uri;
     const destUri = FileSystem.documentDirectory + `chapter${chapterId}_video.mp4`;
-    
+
     try {
       await FileSystem.deleteAsync(destUri, { idempotent: true });
-    } catch (e) {}
+    } catch (e) { }
     await FileSystem.copyAsync({ from: sourceUri, to: destUri });
-    
+
     const base64 = await FileSystem.readAsStringAsync(destUri, {
       encoding: FileSystem.EncodingType.Base64,
     });
-    
+
     if (setShowVideoPlayer && setVideoBase64 && setVideoTitle) {
       setVideoBase64(base64);
       setVideoTitle(title || `Chapter ${chapterId} Video`);
@@ -985,7 +993,7 @@ const openVideo = async (chapterId, title, setShowVideoPlayer, setVideoBase64, s
   } catch (error) {
     console.log('Video open error:', error);
     Alert.alert(
-      'Video Error', 
+      'Video Error',
       `Could not open ${title || 'Chapter ' + chapterId + ' Video'}. Error: ${error.message}`,
       [{ text: 'OK' }]
     );
@@ -5460,7 +5468,7 @@ export default function App() {
   const [showPassword, setShowPassword] = useState(false); // Show/hide password toggle
   const [isRegistering, setIsRegistering] = useState(false);
   const [loading, setLoading] = useState(false);
-  
+
   // Profile state for birthday and photo features
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [profilePhoto, setProfilePhoto] = useState(null);
@@ -5471,7 +5479,7 @@ export default function App() {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
-  
+
   // Voice message recording state
   const [isRecording, setIsRecording] = useState(false);
   const [recording, setRecording] = useState(null);
@@ -5497,17 +5505,17 @@ export default function App() {
   const [selectedModel, setSelectedModel] = useState(null);
   const [showModelViewer, setShowModelViewer] = useState(false);
   const [showResources, setShowResources] = useState(false);
-  
+
   // PDF Viewer state (inbuilt)
   const [showPdfViewer, setShowPdfViewer] = useState(false);
   const [pdfBase64, setPdfBase64] = useState('');
   const [pdfTitle, setPdfTitle] = useState('');
   const [pdfUrl, setPdfUrl] = useState('');
-  
+
   // Google Sign-In modal state (for Android compatibility)
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [googleEmail, setGoogleEmail] = useState('');
-  
+
   // New user registration state - ALWAYS ask for name on first login
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   const [newUserEmail, setNewUserEmail] = useState('');
@@ -5515,29 +5523,29 @@ export default function App() {
   const [newUserSurname, setNewUserSurname] = useState('');
   const [newUserDOB, setNewUserDOB] = useState('');
   const [dobError, setDobError] = useState('');
-  
+
   // Push notification state
   const [expoPushToken, setExpoPushToken] = useState('');
   const [incomingCall, setIncomingCall] = useState(null);
   const notificationListener = useRef();
   const responseListener = useRef();
-  
+
   // Language selection for AI
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
-  
+
   // Video Player state (inbuilt)
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [currentVideoChapter, setCurrentVideoChapter] = useState(null);
   const [videoBase64, setVideoBase64] = useState('');
   const [videoTitle, setVideoTitle] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
-  
+
   // In-app WebRTC calling state (using WebView)
   const [showCallWebView, setShowCallWebView] = useState(false);
   const [callWebViewUrl, setCallWebViewUrl] = useState('');
   const [callWebViewTitle, setCallWebViewTitle] = useState('');
-  
+
   // Screen sharing during exam state
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [screenShareInterval, setScreenShareInterval] = useState(null);
@@ -5548,21 +5556,84 @@ export default function App() {
     registerForPushNotifications();
     checkBirthdayWish();
     checkFestivalWish();
+    initializeWebRTC();
   }, []);
+
+  // WebRTC Logic
+  const pc = useRef(null);
+  const localStream = useRef(null);
+  const remoteStream = useRef(null);
+  const [remoteStreamURL, setRemoteStreamURL] = useState(null);
+  const [localStreamURL, setLocalStreamURL] = useState(null);
+
+  const initializeWebRTC = async () => {
+    try {
+      const stream = await mediaDevices.getUserMedia({
+        audio: true,
+        video: true,
+      });
+      localStream.current = stream;
+      setLocalStreamURL(stream.toURL());
+
+      // Listen for incoming calls
+      const userId = 'mobile_user'; // Simplified for demo logic
+      const onCallRef = database().ref(`calls/${userId}`);
+      onCallRef.on('value', snapshot => {
+        const data = snapshot.val();
+        if (data && data.type === 'offer' && !incomingCall) {
+          setIncomingCall({
+            callerId: data.from,
+            callerName: "Web User", // In real app, fetch name
+            callType: 'video',
+            callId: 'web_call',
+            offer: data.offer
+          });
+        }
+      });
+    } catch (e) {
+      console.log('WebRTC Init Error:', e);
+    }
+  };
+
+  const setupWebrtcConnection = async () => {
+    const configuration = { "iceServers": [{ "url": "stun:stun.l.google.com:19302" }] };
+    const peerConnection = new RTCPeerConnection(configuration);
+    pc.current = peerConnection;
+
+    // Add local stream
+    if (localStream.current) {
+      peerConnection.addStream(localStream.current);
+    }
+
+    // Handle remote stream
+    peerConnection.onaddstream = (event) => {
+      setRemoteStreamURL(event.stream.toURL());
+    };
+
+    // Handle ICE candidates
+    peerConnection.onicecandidate = (event) => {
+      if (event.candidate && incomingCall) {
+        database().ref(`calls/${incomingCall.callerId}/candidates`).push(event.candidate.toJSON());
+      }
+    };
+
+    return peerConnection;
+  };
+
 
   // Poll for incoming calls and messages when logged in
   useEffect(() => {
     let pollInterval = null;
-    
+
     const pollForNotifications = async () => {
       if (!authToken || !isLoggedIn) return;
-      
+
       try {
         // Poll for incoming calls
         const callResponse = await fetch(`${API_URL}/api/notifications`, {
           headers: { 'Authorization': `Bearer ${authToken}` },
         });
-        
+
         if (callResponse.ok) {
           const notifications = await callResponse.json();
           for (const notif of notifications) {
@@ -5576,14 +5647,14 @@ export default function App() {
                 sdp: data.sdp
               });
               Vibration.vibrate([0, 500, 200, 500, 200, 500], true);
-              
+
               // Mark notification as read
               try {
                 await fetch(`${API_URL}/api/notifications/${notif.id}/read`, {
                   method: 'POST',
                   headers: { 'Authorization': `Bearer ${authToken}` },
                 });
-              } catch (e) {}
+              } catch (e) { }
             }
           }
         }
@@ -5591,13 +5662,13 @@ export default function App() {
         console.log('Poll error:', e);
       }
     };
-    
+
     if (isLoggedIn && authToken) {
       // Poll immediately and then every 3 seconds
       pollForNotifications();
       pollInterval = setInterval(pollForNotifications, 3000);
     }
-    
+
     return () => {
       if (pollInterval) {
         clearInterval(pollInterval);
@@ -5668,7 +5739,7 @@ export default function App() {
       }
       const token = await Notifications.getExpoPushTokenAsync();
       setExpoPushToken(token.data);
-      
+
       // Configure Android notification channel for calls
       if (Platform.OS === 'android') {
         await Notifications.setNotificationChannelAsync('calls', {
@@ -5719,10 +5790,10 @@ export default function App() {
   const formatDOBInput = (text) => {
     // Remove all non-numeric characters
     let cleaned = text.replace(/\D/g, '');
-    
+
     // Limit to 8 digits (DDMMYYYY)
     cleaned = cleaned.substring(0, 8);
-    
+
     // Format with slashes
     let formatted = '';
     if (cleaned.length > 0) {
@@ -5734,14 +5805,14 @@ export default function App() {
     if (cleaned.length > 4) {
       formatted += '/' + cleaned.substring(4, 8);
     }
-    
+
     // Validate the date
     setDobError('');
     if (cleaned.length === 8) {
       const day = parseInt(cleaned.substring(0, 2));
       const month = parseInt(cleaned.substring(2, 4));
       const year = parseInt(cleaned.substring(4, 8));
-      
+
       if (day < 1 || day > 31) {
         setDobError('Invalid day (01-31)');
       } else if (month < 1 || month > 12) {
@@ -5756,7 +5827,7 @@ export default function App() {
         }
       }
     }
-    
+
     setNewUserDOB(formatted);
   };
 
@@ -5770,36 +5841,88 @@ export default function App() {
   const answerCall = async () => {
     if (incomingCall) {
       Vibration.cancel();
-      
-      // Send answer notification back to caller
-      try {
-        await fetch(`${API_URL}/api/webrtc/answer`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
-          body: JSON.stringify({
-            caller_user_id: incomingCall.callerId,
-            sdp: 'mobile_app_answer'
-          })
-        });
-      } catch (e) {
-        console.log('Error sending answer:', e);
-      }
-      
-      // Show native in-app call UI instead of WebView
       setNativeCallData({
         callerId: incomingCall.callerId,
         callerName: incomingCall.callerName,
-        callType: incomingCall.callType,
-        callId: incomingCall.callId
       });
+
+      try {
+        const peerConnection = await setupWebrtcConnection();
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(incomingCall.offer));
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+
+        // Send answer via Firebase
+        await database().ref(`calls/${incomingCall.callerId}`).update({
+          type: 'answer',
+          answer: answer.toJSON(),
+          from: 'mobile_user'
+        });
+      } catch (e) {
+        console.log("WebRTC Answer Error:", e);
+      }
+
       setCallDuration(0);
       setShowNativeCall(true);
       setIncomingCall(null);
-      
+
       // Start call duration timer
       callTimerRef.current = setInterval(() => {
         setCallDuration(prev => prev + 1);
       }, 1000);
+    }
+  };
+
+
+
+  // WebRTC Control Functions
+  const [isMuted, setIsMuted] = useState(false);
+  const [isFrontCamera, setIsFrontCamera] = useState(true);
+
+  const toggleMute = () => {
+    if (localStream.current) {
+      localStream.current.getAudioTracks().forEach(track => {
+        track.enabled = !track.enabled;
+      });
+      setIsMuted(!isMuted);
+    }
+  };
+
+  const switchCamera = () => {
+    if (localStream.current) {
+      localStream.current.getVideoTracks().forEach(track => {
+        track._switchCamera();
+      });
+      setIsFrontCamera(!isFrontCamera);
+    }
+  };
+
+  const toggleScreenShare = async () => {
+    try {
+      if (!isScreenSharing) {
+        const stream = await mediaDevices.getDisplayMedia({ video: true });
+        setLocalStreamURL(stream.toURL());
+
+        // Replace video track in peer connection
+        const videoTrack = stream.getVideoTracks()[0];
+        const sender = pc.current.getSenders().find(s => s.track.kind === 'video');
+        if (sender) sender.replaceTrack(videoTrack);
+
+        setIsScreenSharing(true);
+      } else {
+        // Revert to camera
+        const stream = await mediaDevices.getUserMedia({ video: true, audio: true });
+        setLocalStreamURL(stream.toURL());
+
+        const videoTrack = stream.getVideoTracks()[0];
+        const sender = pc.current.getSenders().find(s => s.track.kind === 'video');
+        if (sender) sender.replaceTrack(videoTrack);
+
+        setIsScreenSharing(false);
+      }
+    } catch (e) {
+      console.log("Screen share error:", e);
+      Alert.alert("Error", "Screen sharing failed or cancelled");
     }
   };
 
@@ -5823,6 +5946,16 @@ export default function App() {
     setShowNativeCall(false);
     setNativeCallData(null);
     setCallDuration(0);
+
+    // Cleanup WebRTC
+    if (localStream.current) {
+      localStream.current.getTracks().forEach(t => t.stop());
+      localStream.current = null;
+    }
+    if (pc.current) {
+      pc.current.close();
+      pc.current = null;
+    }
   };
 
   // Format call duration
@@ -5856,7 +5989,7 @@ export default function App() {
       await fetch(`${API_URL}/api/exam/violation`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           exam_type: isFinalExam ? 'final' : 'chapter',
           chapter_id: currentChapter?.id || null,
           violation_type: reason,
@@ -5866,7 +5999,7 @@ export default function App() {
     } catch (error) {
       console.log('Error logging violation:', error);
     }
-    
+
     // Auto-submit exam
     setIsMonitoring(false);
     if (isFinalExam) {
@@ -5887,7 +6020,7 @@ export default function App() {
       if (screen === 'home') {
         // On home screen, show exit confirmation
         Alert.alert('Exit App', 'Are you sure you want to exit?', [
-          { text: 'Cancel', style: 'cancel', onPress: () => {} },
+          { text: 'Cancel', style: 'cancel', onPress: () => { } },
           { text: 'Exit', style: 'destructive', onPress: () => BackHandler.exitApp() }
         ]);
         return true;
@@ -5898,10 +6031,10 @@ export default function App() {
           'Cancel Exam?',
           'Are you sure you want to cancel the exam?\n\nIf you proceed, the AI will automatically exit and submit your exam.',
           [
-            { text: 'Continue Exam', style: 'cancel', onPress: () => {} },
-            { 
-              text: 'Exit Exam', 
-              style: 'destructive', 
+            { text: 'Continue Exam', style: 'cancel', onPress: () => { } },
+            {
+              text: 'Exit Exam',
+              style: 'destructive',
               onPress: () => autoSubmitExamWithViolation('user_exit')
             }
           ]
@@ -5944,10 +6077,10 @@ export default function App() {
       return;
     }
     setLoading(true);
-    
+
     // Always use backend API for login (including admin)
     // This ensures proper JWT token and admin dashboard access
-    
+
     try {
       const response = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
@@ -5976,7 +6109,7 @@ export default function App() {
     setLoading(false);
   };
 
-  const handleRegister= async () => {
+  const handleRegister = async () => {
     if (!username.trim() || !password.trim() || !studentName.trim()) {
       Alert.alert('Error', 'Please fill all fields');
       return;
@@ -5986,10 +6119,10 @@ export default function App() {
       const response = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          username: username.trim(), 
-          password: password.trim(), 
-          name: studentName.trim(), 
+        body: JSON.stringify({
+          username: username.trim(),
+          password: password.trim(),
+          name: studentName.trim(),
           platform: 'apk',
           date_of_birth: dateOfBirth || null,
           profile_photo: profilePhoto || null
@@ -6049,7 +6182,7 @@ export default function App() {
   const sendChatMessage = async () => {
     if (!chatInput.trim()) return;
     const messageText = chatInput.trim();
-    
+
     // WhatsApp-style optimistic update - show message immediately
     const optimisticMessage = {
       id: 'temp_' + Date.now(),
@@ -6062,7 +6195,7 @@ export default function App() {
     };
     setChatMessages(prev => [...prev, optimisticMessage]);
     setChatInput('');
-    
+
     try {
       const response = await fetch(`${API_URL}/api/messages`, {
         method: 'POST',
@@ -6093,54 +6226,54 @@ export default function App() {
         Alert.alert('Permission Required', 'Please grant microphone permission to record voice messages');
         return;
       }
-      
+
       // Configure audio mode
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
         playsInSilentModeIOS: true,
       });
-      
+
       // Start recording
       const { recording: newRecording } = await Audio.Recording.createAsync(
         Audio.RecordingOptionsPresets.HIGH_QUALITY
       );
-      
+
       setRecording(newRecording);
       setIsRecording(true);
       setRecordingDuration(0);
-      
+
       // Start timer
       recordingTimer.current = setInterval(() => {
         setRecordingDuration(prev => prev + 1);
       }, 1000);
-      
+
       Vibration.vibrate(50);
     } catch (error) {
       console.log('Recording error:', error);
       Alert.alert('Error', 'Failed to start recording');
     }
   };
-  
+
   const stopVoiceRecording = async () => {
     if (!recording) return;
-    
+
     try {
       clearInterval(recordingTimer.current);
       setIsRecording(false);
-      
+
       await recording.stopAndUnloadAsync();
       const uri = recording.getURI();
       setRecording(null);
-      
+
       Vibration.vibrate(50);
-      
+
       if (uri && recordingDuration >= 1) {
         // Send voice message
         await sendVoiceMessage(uri);
       } else {
         Alert.alert('Too Short', 'Voice message must be at least 1 second');
       }
-      
+
       setRecordingDuration(0);
     } catch (error) {
       console.log('Stop recording error:', error);
@@ -6149,10 +6282,10 @@ export default function App() {
       setRecordingDuration(0);
     }
   };
-  
+
   const cancelVoiceRecording = async () => {
     if (!recording) return;
-    
+
     try {
       clearInterval(recordingTimer.current);
       setIsRecording(false);
@@ -6167,7 +6300,7 @@ export default function App() {
       setRecordingDuration(0);
     }
   };
-  
+
   const sendVoiceMessage = async (uri) => {
     setChatLoading(true);
     try {
@@ -6175,22 +6308,22 @@ export default function App() {
       const base64Audio = await FileSystem.readAsStringAsync(uri, {
         encoding: FileSystem.EncodingType.Base64,
       });
-      
+
       // Send to backend
       const response = await fetch(`${API_URL}/api/messages`, {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json', 
-          'Authorization': `Bearer ${authToken}` 
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           content: `[Voice Message - ${recordingDuration}s]`,
           message_type: 'voice',
           voice_data: base64Audio,
           duration: recordingDuration
         }),
       });
-      
+
       if (response.ok) {
         loadChatMessages();
       } else {
@@ -6202,7 +6335,7 @@ export default function App() {
     }
     setChatLoading(false);
   };
-  
+
   const playVoiceMessage = async (voiceData, messageId) => {
     try {
       // Stop any currently playing audio
@@ -6210,27 +6343,27 @@ export default function App() {
         await soundRef.current.unloadAsync();
         soundRef.current = null;
       }
-      
+
       if (playingVoiceId === messageId) {
         setPlayingVoiceId(null);
         return;
       }
-      
+
       // Configure audio mode for playback
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: false,
         playsInSilentModeIOS: true,
       });
-      
+
       // Create and play sound from base64
       const { sound } = await Audio.Sound.createAsync(
         { uri: `data:audio/m4a;base64,${voiceData}` },
         { shouldPlay: true }
       );
-      
+
       soundRef.current = sound;
       setPlayingVoiceId(messageId);
-      
+
       // Handle playback completion
       sound.setOnPlaybackStatusUpdate((status) => {
         if (status.didJustFinish) {
@@ -6245,7 +6378,7 @@ export default function App() {
       setPlayingVoiceId(null);
     }
   };
-  
+
   const formatRecordingTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -6262,16 +6395,16 @@ export default function App() {
       setScreen('home');
       return;
     }
-    
+
     if (!aiInput.trim()) return;
     const userMessage = aiInput.trim();
     setAiMessages([...aiMessages, { role: 'user', content: userMessage }]);
     setAiInput('');
     setAiLoading(true);
-    
+
     // Add loading message
     setAiMessages(prev => [...prev, { role: 'assistant', content: 'Thinking...' }]);
-    
+
     try {
       // Use backend API for AI chat
       const response = await fetch(`${API_URL}/api/ai/chat`, {
@@ -6284,10 +6417,10 @@ export default function App() {
           chapter_id: currentChapter?.id || null
         }),
       });
-      
+
       // Remove loading message
       setAiMessages(prev => prev.filter(msg => msg.content !== 'Thinking...'));
-      
+
       if (response.ok) {
         const data = await response.json();
         const aiResponse = data.response;
@@ -6303,7 +6436,7 @@ export default function App() {
     }
     setAiLoading(false);
   };
-  
+
   // Function to open AI Assistant - blocks during exam
   const openAIAssistant = () => {
     if (isMonitoring && screen === 'quiz') {
@@ -6327,14 +6460,14 @@ export default function App() {
           setAuthToken(token);
         }
       }
-      
+
       console.log('Loading admin dashboard with token:', token ? 'Token exists' : 'No token');
-      
+
       if (!token) {
         Alert.alert('Authentication Error', 'Please login again to access admin dashboard.');
         return;
       }
-      
+
       const response = await fetch(`${API_URL}/api/admin/dashboard`, {
         headers: { 'Authorization': `Bearer ${token}` },
       });
@@ -6388,7 +6521,7 @@ export default function App() {
 
       if (name) setStudentName(name);
       else setShowNameModal(true);
-      
+
       if (progress) setChapterProgress(JSON.parse(progress));
       if (scores) setChapterScores(JSON.parse(scores));
       if (certs) setCertificates(JSON.parse(certs));
@@ -6461,17 +6594,19 @@ export default function App() {
           Alert.alert(
             'Exam Auto-Submitted',
             'You left the app during the exam. Your exam has been automatically submitted with your current progress.',
-            [{ text: 'OK', onPress: () => {
-              setIsMonitoring(false);
-              if (isFinalExam) {
-                // Auto-submit final exam with current scores
-                const totalScore = mcqScore + Object.keys(penPaperAnswers).length * 2;
-                showResults(totalScore, finalExamMCQ.length + finalExamPenPaper.length);
-              } else {
-                // Auto-submit chapter quiz with current score
-                showResults(score, currentChapter?.questions?.length || 10);
+            [{
+              text: 'OK', onPress: () => {
+                setIsMonitoring(false);
+                if (isFinalExam) {
+                  // Auto-submit final exam with current scores
+                  const totalScore = mcqScore + Object.keys(penPaperAnswers).length * 2;
+                  showResults(totalScore, finalExamMCQ.length + finalExamPenPaper.length);
+                } else {
+                  // Auto-submit chapter quiz with current score
+                  showResults(score, currentChapter?.questions?.length || 10);
+                }
               }
-            }}]
+            }]
           );
         }
       }
@@ -6505,12 +6640,12 @@ export default function App() {
           quality: 0.5, // Lower quality for faster upload
           result: 'base64'
         });
-        
+
         // Send screenshot to backend
         await fetch(`${API_URL}/api/exam/screen-share/screenshot`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
-          body: JSON.stringify({ 
+          body: JSON.stringify({
             screenshot: uri,
             current_question: currentQuestion + 1,
             total_questions: isFinalExam ? finalExamMCQ.length : (currentChapter?.questions?.length || 10),
@@ -6531,30 +6666,30 @@ export default function App() {
       await fetch(`${API_URL}/api/exam/screen-share/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           exam_type: isFinalExam ? 'final' : 'chapter',
           chapter_id: currentChapter?.id || null
         })
       });
-      
+
       // Start periodic screenshot capture and status updates
       const interval = setInterval(async () => {
         if (screen === 'quiz' && isMonitoring) {
           try {
             // Capture and send screenshot to admin
             await captureAndSendScreenshot();
-            
+
             // Update screen share status
             await fetch(`${API_URL}/api/exam/screen-share/update`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
-              body: JSON.stringify({ 
+              body: JSON.stringify({
                 current_question: currentQuestion + 1,
                 total_questions: isFinalExam ? finalExamMCQ.length : (currentChapter?.questions?.length || 10),
                 is_active: true
               })
             });
-            
+
             // Check if admin has force-submitted this exam
             const forceCheckResponse = await fetch(`${API_URL}/api/exam/check-force-submit`, {
               headers: { 'Authorization': `Bearer ${authToken}` }
@@ -6567,16 +6702,18 @@ export default function App() {
                 setScreenShareInterval(null);
                 setIsMonitoring(false);
                 setIsScreenSharing(false);
-                
+
                 Alert.alert(
                   'EXAM AUTO-SUBMITTED',
                   forceData.message || 'Admin has auto-submitted your exam because you were caught cheating!',
-                  [{ text: 'OK', onPress: () => {
-                    setScreen('chapters');
-                    setCurrentQuestion(0);
-                    setScore(0);
-                    setSelectedOption(null);
-                  }}],
+                  [{
+                    text: 'OK', onPress: () => {
+                      setScreen('chapters');
+                      setCurrentQuestion(0);
+                      setScore(0);
+                      setSelectedOption(null);
+                    }
+                  }],
                   { cancelable: false }
                 );
               }
@@ -6591,7 +6728,7 @@ export default function App() {
       console.log('Screen share start error:', e);
     }
   };
-  
+
   // Function to stop screen sharing
   const stopScreenSharing = async () => {
     try {
@@ -6618,22 +6755,24 @@ export default function App() {
       'GANITA PRAKASH needs to monitor your screen during the exam to ensure fair assessment.\n\nIMPORTANT RULES:\n\n1. Your screen will be monitored during the exam\n2. If you leave the app, your exam will be auto-submitted\n3. Any cheating will result in automatic submission\n4. You have limited time to complete\n5. Make sure you are in a quiet place\n\nBy clicking "Allow & Start", you agree to screen monitoring.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Allow & Start Exam', 
+        {
+          text: 'Allow & Start Exam',
           onPress: () => {
             // Start screen sharing and monitoring
             startScreenSharing();
             Alert.alert(
               'Screen Monitoring Active',
               'Your screen is now being monitored and visible to admin. Do not switch apps or minimize during the exam.',
-              [{ text: 'OK', onPress: () => {
-                setIsMonitoring(true);
-                setCurrentQuestion(0);
-                setScore(0);
-                setSelectedOption(null);
-                setIsFinalExam(false);
-                setScreen('quiz');
-              }}]
+              [{
+                text: 'OK', onPress: () => {
+                  setIsMonitoring(true);
+                  setCurrentQuestion(0);
+                  setScore(0);
+                  setSelectedOption(null);
+                  setIsFinalExam(false);
+                  setScreen('quiz');
+                }
+              }]
             );
           }
         }
@@ -6653,25 +6792,27 @@ export default function App() {
       'GANITA PRAKASH needs to monitor your screen and camera during the Final Exam to ensure fair assessment.\n\nIMPORTANT RULES:\n\n1. Your screen and camera will be monitored\n2. If you leave the app, your exam will be auto-submitted\n3. Any cheating will result in automatic submission and failure\n4. This exam has MCQ and Written sections\n5. You need 80% to pass\n6. Make sure you are in a quiet, well-lit place\n\nBy clicking "Allow & Start", you agree to screen and camera monitoring.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Allow & Start Final Exam', 
+        {
+          text: 'Allow & Start Final Exam',
           onPress: () => {
             // Start screen sharing and monitoring
             startScreenSharing();
             Alert.alert(
               'Monitoring Active',
               'Your screen and camera are now being monitored and visible to admin. Do not switch apps or minimize during the exam.',
-              [{ text: 'OK', onPress: () => {
-                setIsMonitoring(true);
-                setCurrentQuestion(0);
-                setScore(0);
-                setMcqScore(0);
-                setSelectedOption(null);
-                setIsFinalExam(true);
-                setExamPhase('mcq');
-                setPenPaperAnswers({});
-                setScreen('quiz');
-              }}]
+              [{
+                text: 'OK', onPress: () => {
+                  setIsMonitoring(true);
+                  setCurrentQuestion(0);
+                  setScore(0);
+                  setMcqScore(0);
+                  setSelectedOption(null);
+                  setIsFinalExam(true);
+                  setExamPhase('mcq');
+                  setPenPaperAnswers({});
+                  setScreen('quiz');
+                }
+              }]
             );
           }
         }
@@ -6686,7 +6827,7 @@ export default function App() {
   const submitAnswer = () => {
     const questions = isFinalExam ? finalExamMCQ : currentChapter.questions;
     const question = questions[currentQuestion];
-    
+
     let newScore = score;
     if (selectedOption === question.answer) {
       newScore = score + (isFinalExam ? 2 : 1);
@@ -6749,7 +6890,7 @@ export default function App() {
     // Stop screen sharing when exam ends
     stopScreenSharing();
     setIsMonitoring(false);
-    
+
     const maxScore = totalQuestions;
     const percentage = Math.round((finalScore / maxScore) * 100);
     const passed = finalScore >= 35; // Pass if 35+ out of 40 questions correct
@@ -6785,55 +6926,55 @@ export default function App() {
   const totalXP = Object.values(chapterScores).reduce((sum, score) => sum + (score || 0), 0);
   const avgProgress = completedChapters > 0 ? Math.round((completedChapters / 10) * 100) : 0;
 
-    const renderHome = () => (
-      <ScrollView style={styles.container} contentContainerStyle={{paddingBottom: 100}}>
-        {/* Header - Command Bridge Style */}
-        <View style={styles.homeHeader}>
-          <View style={styles.headerLeft}>
-            <View style={styles.userAvatarCircle}>
-              <Text style={styles.userAvatarText}>
-                {studentName ? studentName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'GP'}
-              </Text>
-            </View>
-            <View>
-              <Text style={styles.welcomeText}>WELCOME</Text>
-              <Text style={styles.userName}>{studentName || 'Student'}</Text>
-            </View>
+  const renderHome = () => (
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 100 }}>
+      {/* Header - Command Bridge Style */}
+      <View style={styles.homeHeader}>
+        <View style={styles.headerLeft}>
+          <View style={styles.userAvatarCircle}>
+            <Text style={styles.userAvatarText}>
+              {studentName ? studentName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'GP'}
+            </Text>
           </View>
-          <View style={styles.headerIcons}>
-            <TouchableOpacity style={styles.headerIconBtn} onPress={() => setScreen('progress')}>
-              <Text style={styles.headerIconText}>◉</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.headerIconBtn} onPress={handleLogout}>
-              <Text style={styles.headerIconText}>⏻</Text>
-            </TouchableOpacity>
+          <View>
+            <Text style={styles.welcomeText}>WELCOME</Text>
+            <Text style={styles.userName}>{studentName || 'Student'}</Text>
           </View>
         </View>
+        <View style={styles.headerIcons}>
+          <TouchableOpacity style={styles.headerIconBtn} onPress={() => setScreen('progress')}>
+            <Text style={styles.headerIconText}>◉</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerIconBtn} onPress={handleLogout}>
+            <Text style={styles.headerIconText}>⏻</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
 
-        {/* Stats Row - Holographic Data Panels */}
-        <View style={styles.statsRow}>
-          <View style={styles.statBox}>
-            <View style={styles.statIconBox}>
-              <Text style={styles.statIconText}>◈</Text>
-            </View>
-            <Text style={styles.statValue}>{completedChapters}</Text>
-            <Text style={styles.statLabel}>SECTORS</Text>
+      {/* Stats Row - Holographic Data Panels */}
+      <View style={styles.statsRow}>
+        <View style={styles.statBox}>
+          <View style={styles.statIconBox}>
+            <Text style={styles.statIconText}>◈</Text>
           </View>
-          <View style={styles.statBox}>
-            <View style={styles.statIconBox}>
-              <Text style={styles.statIconText}>⬡</Text>
-            </View>
-            <Text style={styles.statValue}>{totalXP}</Text>
-            <Text style={styles.statLabel}>ENERGY</Text>
-          </View>
-          <View style={styles.statBox}>
-            <View style={styles.statIconBox}>
-              <Text style={styles.statIconText}>◎</Text>
-            </View>
-            <Text style={styles.statValue}>{completedChapters}/10</Text>
-            <Text style={styles.statLabel}>MISSIONS</Text>
-          </View>
+          <Text style={styles.statValue}>{completedChapters}</Text>
+          <Text style={styles.statLabel}>SECTORS</Text>
         </View>
+        <View style={styles.statBox}>
+          <View style={styles.statIconBox}>
+            <Text style={styles.statIconText}>⬡</Text>
+          </View>
+          <Text style={styles.statValue}>{totalXP}</Text>
+          <Text style={styles.statLabel}>ENERGY</Text>
+        </View>
+        <View style={styles.statBox}>
+          <View style={styles.statIconBox}>
+            <Text style={styles.statIconText}>◎</Text>
+          </View>
+          <Text style={styles.statValue}>{completedChapters}/10</Text>
+          <Text style={styles.statLabel}>MISSIONS</Text>
+        </View>
+      </View>
 
       {/* Mission Progress */}
       <View style={styles.progressCard}>
@@ -6842,7 +6983,7 @@ export default function App() {
           <Text style={styles.progressPercent}>{avgProgress}%</Text>
         </View>
         <View style={styles.progressBarBg}>
-          <View style={[styles.progressBarFill, {width: avgProgress + '%'}]} />
+          <View style={[styles.progressBarFill, { width: avgProgress + '%' }]} />
         </View>
         <Text style={styles.progressSubtext}>{completedChapters} of 10 cosmic sectors explored</Text>
       </View>
@@ -6850,8 +6991,8 @@ export default function App() {
       {/* Continue Mission */}
       <Text style={styles.sectionTitle}>CONTINUE MISSION</Text>
       {chapters.slice(0, 1).map((chapter) => (
-        <TouchableOpacity 
-          key={chapter.id} 
+        <TouchableOpacity
+          key={chapter.id}
           style={styles.continueCard}
           onPress={() => openChapter(chapter)}
         >
@@ -6920,7 +7061,7 @@ export default function App() {
         const previousChapterId = index > 0 ? chapters[index - 1].id : null;
         const isPreviousCompleted = previousChapterId ? chapterProgress[previousChapterId] === 'completed' : true;
         const isLocked = !isAdmin && index > 0 && !isPreviousCompleted;
-        
+
         return (
           <TouchableOpacity
             key={chapter.id}
@@ -6982,14 +7123,14 @@ export default function App() {
 
       {/* Topics / Resources Tabs */}
       <View style={styles.tabsContainer}>
-        <TouchableOpacity 
-          style={[styles.tab, activeTab === 'topics' && styles.tabActive]} 
+        <TouchableOpacity
+          style={[styles.tab, activeTab === 'topics' && styles.tabActive]}
           onPress={() => setActiveTab('topics')}
         >
           <Text style={[styles.tabText, activeTab === 'topics' && styles.tabTextActive]}>Topics</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
-          style={[styles.tab, activeTab === 'resources' && styles.tabActive]} 
+        <TouchableOpacity
+          style={[styles.tab, activeTab === 'resources' && styles.tabActive]}
           onPress={() => setActiveTab('resources')}
         >
           <Text style={[styles.tabText, activeTab === 'resources' && styles.tabTextActive]}>Resources</Text>
@@ -7000,8 +7141,8 @@ export default function App() {
         /* Topics List */
         <>
           {currentChapter.topics.map((topic, index) => (
-            <TouchableOpacity 
-              key={index} 
+            <TouchableOpacity
+              key={index}
               style={[styles.topicCard, expandedTopic === index && styles.topicCardExpanded]}
               onPress={() => setExpandedTopic(expandedTopic === index ? null : index)}
             >
@@ -7025,47 +7166,47 @@ export default function App() {
       ) : (
         /* Resources - Colorful Cards matching old app */
         <View style={styles.resourcesGrid}>
-                    {/* Maths T.B. (Textbook) - Pink - Opens from Google Drive */}
-                    <TouchableOpacity 
-                      style={[styles.resourceCard, {backgroundColor: '#EC4899'}]}
-                      onPress={() => {
-                        const media = chapterMedia[currentChapter.id];
-                        if (media && media.tbUrl) {
-                          setPdfTitle(media.tbTitle || 'Maths T.B.');
-                          setPdfUrl(media.tbUrl);
-                          setShowPdfViewer(true);
-                        } else {
-                          Alert.alert('Coming Soon', 'Maths Textbook will be available soon!');
-                        }
-                      }}
-                    >
-                      <Text style={styles.resourceCardIcon}>📚</Text>
-                      <Text style={styles.resourceCardTitle}>Maths T.B.</Text>
-                      <Text style={styles.resourceCardSubtitle}>Google Drive</Text>
-                      <Text style={styles.resourceCardAction}>👁️</Text>
-                    </TouchableOpacity>
+          {/* Maths T.B. (Textbook) - Pink - Opens from Google Drive */}
+          <TouchableOpacity
+            style={[styles.resourceCard, { backgroundColor: '#EC4899' }]}
+            onPress={() => {
+              const media = chapterMedia[currentChapter.id];
+              if (media && media.tbUrl) {
+                setPdfTitle(media.tbTitle || 'Maths T.B.');
+                setPdfUrl(media.tbUrl);
+                setShowPdfViewer(true);
+              } else {
+                Alert.alert('Coming Soon', 'Maths Textbook will be available soon!');
+              }
+            }}
+          >
+            <Text style={styles.resourceCardIcon}>📚</Text>
+            <Text style={styles.resourceCardTitle}>Maths T.B.</Text>
+            <Text style={styles.resourceCardSubtitle}>Google Drive</Text>
+            <Text style={styles.resourceCardAction}>👁️</Text>
+          </TouchableOpacity>
 
-                    {/* Chapter PPT - Orange */}
-                    <TouchableOpacity 
-                      style={[styles.resourceCard, {backgroundColor: '#F97316'}]}
-                      onPress={() => {
-                        const media = chapterMedia[currentChapter.id];
-                        if (media && media.pptUrl) {
-                          openPDF(currentChapter.id, media.pptTitle, setShowPdfViewer, setPdfBase64, setPdfTitle, setPdfUrl);
-                        } else {
-                          Alert.alert('Coming Soon', 'PPT for this chapter will be available soon!\n\nPPTs are available for chapters 1-6.');
-                        }
-                      }}
-                    >
-                      <Text style={styles.resourceCardIcon}>📊</Text>
-                      <Text style={styles.resourceCardTitle}>Chapter PPT</Text>
-                      <Text style={styles.resourceCardSubtitle}>View inside app</Text>
-                      <Text style={styles.resourceCardAction}>👁️</Text>
-                    </TouchableOpacity>
+          {/* Chapter PPT - Orange */}
+          <TouchableOpacity
+            style={[styles.resourceCard, { backgroundColor: '#F97316' }]}
+            onPress={() => {
+              const media = chapterMedia[currentChapter.id];
+              if (media && media.pptUrl) {
+                openPDF(currentChapter.id, media.pptTitle, setShowPdfViewer, setPdfBase64, setPdfTitle, setPdfUrl);
+              } else {
+                Alert.alert('Coming Soon', 'PPT for this chapter will be available soon!\n\nPPTs are available for chapters 1-6.');
+              }
+            }}
+          >
+            <Text style={styles.resourceCardIcon}>📊</Text>
+            <Text style={styles.resourceCardTitle}>Chapter PPT</Text>
+            <Text style={styles.resourceCardSubtitle}>View inside app</Text>
+            <Text style={styles.resourceCardAction}>👁️</Text>
+          </TouchableOpacity>
 
           {/* Chapter Video - Teal */}
-          <TouchableOpacity 
-            style={[styles.resourceCard, {backgroundColor: '#14B8A6'}]}
+          <TouchableOpacity
+            style={[styles.resourceCard, { backgroundColor: '#14B8A6' }]}
             onPress={() => {
               const media = chapterMedia[currentChapter.id];
               if (media && media.videoUrl) {
@@ -7082,8 +7223,8 @@ export default function App() {
           </TouchableOpacity>
 
           {/* 3D Model Exercise - Yellow */}
-          <TouchableOpacity 
-            style={[styles.resourceCard, {backgroundColor: '#F59E0B'}]}
+          <TouchableOpacity
+            style={[styles.resourceCard, { backgroundColor: '#F59E0B' }]}
             onPress={() => setShowResources(true)}
           >
             <Text style={styles.resourceCardIcon}>📦</Text>
@@ -7093,8 +7234,8 @@ export default function App() {
           </TouchableOpacity>
 
           {/* AI Assistant - Purple */}
-          <TouchableOpacity 
-            style={[styles.resourceCard, {backgroundColor: '#8B5CF6'}]}
+          <TouchableOpacity
+            style={[styles.resourceCard, { backgroundColor: '#8B5CF6' }]}
             onPress={() => { setAiMessages([]); setShowLanguageSelector(true); setScreen('aiAssistant'); }}
           >
             <Text style={styles.resourceCardIcon}>💬</Text>
@@ -7271,31 +7412,31 @@ export default function App() {
   const renderQuiz = () => {
     if (isFinalExam && examPhase === 'penPaper') {
       return (
-        <View ref={screenViewRef} collapsable={false} style={{flex: 1}}>
-        <ScrollView style={styles.container}>
-          <Text style={styles.sectionTitle}>Final Exam - Pen and Paper Section</Text>
-          <Text style={styles.examInfo}>MCQ Score: {mcqScore}/50 | Pen-Paper: 50 marks (5 questions x 10 marks)</Text>
+        <View ref={screenViewRef} collapsable={false} style={{ flex: 1 }}>
+          <ScrollView style={styles.container}>
+            <Text style={styles.sectionTitle}>Final Exam - Pen and Paper Section</Text>
+            <Text style={styles.examInfo}>MCQ Score: {mcqScore}/50 | Pen-Paper: 50 marks (5 questions x 10 marks)</Text>
 
-          {finalExamPenPaper.map((question, index) => (
-            <View key={index} style={styles.questionCard}>
-              <Text style={styles.questionNumber}>Question {index + 1} ({question.marks} marks)</Text>
-              <Text style={styles.questionText}>{question.q}</Text>
-              <TextInput
-                style={styles.textArea}
-                multiline
-                numberOfLines={4}
-                placeholder="Write your answer here..."
-                placeholderTextColor="#888"
-                value={penPaperAnswers[index] || ''}
-                onChangeText={(text) => submitPenPaperAnswer(index, text)}
-              />
-            </View>
-          ))}
+            {finalExamPenPaper.map((question, index) => (
+              <View key={index} style={styles.questionCard}>
+                <Text style={styles.questionNumber}>Question {index + 1} ({question.marks} marks)</Text>
+                <Text style={styles.questionText}>{question.q}</Text>
+                <TextInput
+                  style={styles.textArea}
+                  multiline
+                  numberOfLines={4}
+                  placeholder="Write your answer here..."
+                  placeholderTextColor="#888"
+                  value={penPaperAnswers[index] || ''}
+                  onChangeText={(text) => submitPenPaperAnswer(index, text)}
+                />
+              </View>
+            ))}
 
-          <TouchableOpacity style={styles.primaryBtn} onPress={submitFinalExam}>
-            <Text style={styles.primaryBtnText}>Submit Final Exam</Text>
-          </TouchableOpacity>
-        </ScrollView>
+            <TouchableOpacity style={styles.primaryBtn} onPress={submitFinalExam}>
+              <Text style={styles.primaryBtnText}>Submit Final Exam</Text>
+            </TouchableOpacity>
+          </ScrollView>
         </View>
       );
     }
@@ -7305,44 +7446,44 @@ export default function App() {
     const total = questions.length;
 
     return (
-      <View ref={screenViewRef} collapsable={false} style={{flex: 1}}>
-      <ScrollView style={styles.container}>
-        <Text style={styles.sectionTitle}>
-          {isFinalExam ? 'Final Exam - MCQ Section (25 x 2 = 50 marks)' : 'Chapter ' + currentChapter.number + ' Quiz'}
-        </Text>
-
-        <View style={styles.progressContainer}>
-          <View style={[styles.progressBar, { width: ((currentQuestion / total) * 100) + '%' }]} />
-        </View>
-        <Text style={styles.progressText}>Question {currentQuestion + 1} of {total}</Text>
-
-        <View style={styles.questionCard}>
-          <Text style={styles.questionNumber}>
-            Question {currentQuestion + 1} {isFinalExam ? '(2 marks)' : ''}
+      <View ref={screenViewRef} collapsable={false} style={{ flex: 1 }}>
+        <ScrollView style={styles.container}>
+          <Text style={styles.sectionTitle}>
+            {isFinalExam ? 'Final Exam - MCQ Section (25 x 2 = 50 marks)' : 'Chapter ' + currentChapter.number + ' Quiz'}
           </Text>
-          <Text style={styles.questionText}>{question.q}</Text>
 
-          {question.options.map((option, index) => (
-            <TouchableOpacity
-              key={index}
-              style={[styles.option, selectedOption === index && styles.optionSelected]}
-              onPress={() => selectOption(index)}
-            >
-              <Text style={styles.optionText}>{String.fromCharCode(65 + index)}. {option}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+          <View style={styles.progressContainer}>
+            <View style={[styles.progressBar, { width: ((currentQuestion / total) * 100) + '%' }]} />
+          </View>
+          <Text style={styles.progressText}>Question {currentQuestion + 1} of {total}</Text>
 
-        <TouchableOpacity
-          style={[styles.primaryBtn, selectedOption === null && styles.btnDisabled]}
-          onPress={submitAnswer}
-          disabled={selectedOption === null}
-        >
-          <Text style={styles.primaryBtnText}>
-            {currentQuestion === total - 1 ? (isFinalExam ? 'Next: Pen-Paper Section' : 'Finish') : 'Next Question'}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
+          <View style={styles.questionCard}>
+            <Text style={styles.questionNumber}>
+              Question {currentQuestion + 1} {isFinalExam ? '(2 marks)' : ''}
+            </Text>
+            <Text style={styles.questionText}>{question.q}</Text>
+
+            {question.options.map((option, index) => (
+              <TouchableOpacity
+                key={index}
+                style={[styles.option, selectedOption === index && styles.optionSelected]}
+                onPress={() => selectOption(index)}
+              >
+                <Text style={styles.optionText}>{String.fromCharCode(65 + index)}. {option}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            style={[styles.primaryBtn, selectedOption === null && styles.btnDisabled]}
+            onPress={submitAnswer}
+            disabled={selectedOption === null}
+          >
+            <Text style={styles.primaryBtnText}>
+              {currentQuestion === total - 1 ? (isFinalExam ? 'Next: Pen-Paper Section' : 'Finish') : 'Next Question'}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
       </View>
     );
   };
@@ -7396,16 +7537,16 @@ export default function App() {
         certificates.map((cert, index) => (
           <View key={index} style={styles.certificate}>
             <Text style={styles.certTitle}>
-              {cert.type === 'master' ? 'MASTER CERTIFICATE' : 
-               cert.type === 'final' ? 'FINAL EXAM CERTIFICATE' : 
-               'CHAPTER COMPLETION'}
+              {cert.type === 'master' ? 'MASTER CERTIFICATE' :
+                cert.type === 'final' ? 'FINAL EXAM CERTIFICATE' :
+                  'CHAPTER COMPLETION'}
             </Text>
             <Text style={styles.certText}>This is to certify that</Text>
             <Text style={styles.certName}>{studentName}</Text>
             <Text style={styles.certText}>
               {cert.type === 'master' ? 'has completed GANITA PRAKASH Class VI Mathematics' :
-               cert.type === 'final' ? 'passed the Final Exam with ' + cert.score + '/100' :
-               'completed Chapter ' + cert.chapterId + ': ' + cert.chapterTitle + ' with ' + cert.score + '%'}
+                cert.type === 'final' ? 'passed the Final Exam with ' + cert.score + '/100' :
+                  'completed Chapter ' + cert.chapterId + ': ' + cert.chapterTitle + ' with ' + cert.score + '%'}
             </Text>
             <Text style={styles.certDate}>Date: {cert.date}</Text>
             {cert.type === 'master' && (
@@ -7420,442 +7561,442 @@ export default function App() {
     </ScrollView>
   );
 
-    // Process user after getting email from Google
-    const processUserAfterGoogleAuth = async (userEmail, firstName, surname) => {
-      // Check if user exists locally
-      const existingUserData = await AsyncStorage.getItem('userData');
-      if (existingUserData) {
-        const existingUser = JSON.parse(existingUserData);
-        if (existingUser.email === userEmail && existingUser.name) {
-          await processGoogleSignInWithData(userEmail, existingUser.name);
-          setLoading(false);
-          return true;
+  // Process user after getting email from Google
+  const processUserAfterGoogleAuth = async (userEmail, firstName, surname) => {
+    // Check if user exists locally
+    const existingUserData = await AsyncStorage.getItem('userData');
+    if (existingUserData) {
+      const existingUser = JSON.parse(existingUserData);
+      if (existingUser.email === userEmail && existingUser.name) {
+        await processGoogleSignInWithData(userEmail, existingUser.name);
+        setLoading(false);
+        return true;
+      }
+    }
+
+    // Check if user exists on backend
+    let userExistsOnBackend = false;
+    let backendUserData = null;
+
+    try {
+      const checkResponse = await fetch(`${API_URL}/api/auth/check-user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: userEmail }),
+      });
+
+      if (checkResponse.ok) {
+        const checkData = await checkResponse.json();
+        if (checkData.exists && checkData.user) {
+          userExistsOnBackend = true;
+          backendUserData = checkData.user;
         }
       }
-      
-      // Check if user exists on backend
-      let userExistsOnBackend = false;
-      let backendUserData = null;
-      
+    } catch (e) {
+      console.log('Backend check error:', e);
+    }
+
+    // Login existing user
+    if (userExistsOnBackend && backendUserData) {
       try {
-        const checkResponse = await fetch(`${API_URL}/api/auth/check-user`, {
+        const loginResponse = await fetch(`${API_URL}/api/auth/google-login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: userEmail }),
         });
-        
-        if (checkResponse.ok) {
-          const checkData = await checkResponse.json();
-          if (checkData.exists && checkData.user) {
-            userExistsOnBackend = true;
-            backendUserData = checkData.user;
-          }
+
+        if (loginResponse.ok) {
+          const loginData = await loginResponse.json();
+          const userData = {
+            name: loginData.user.name,
+            is_admin: loginData.user.is_admin,
+            id: loginData.user.id,
+            email: userEmail
+          };
+          await AsyncStorage.setItem('authToken', loginData.access_token);
+          await AsyncStorage.setItem('userData', JSON.stringify(userData));
+          await AsyncStorage.setItem('studentName', loginData.user.name);
+          setAuthToken(loginData.access_token);
+          setStudentName(loginData.user.name);
+          setIsAdmin(loginData.user.is_admin);
+          setIsLoggedIn(true);
+          setScreen('home');
+          loadData();
+          setLoading(false);
+          return true;
         }
       } catch (e) {
-        console.log('Backend check error:', e);
+        console.log('Login error:', e);
       }
-      
-      // Login existing user
-      if (userExistsOnBackend && backendUserData) {
-        try {
-          const loginResponse = await fetch(`${API_URL}/api/auth/google-login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: userEmail }),
-          });
-          
-          if (loginResponse.ok) {
-            const loginData = await loginResponse.json();
-            const userData = {
-              name: loginData.user.name,
-              is_admin: loginData.user.is_admin,
-              id: loginData.user.id,
-              email: userEmail
-            };
-            await AsyncStorage.setItem('authToken', loginData.access_token);
-            await AsyncStorage.setItem('userData', JSON.stringify(userData));
-            await AsyncStorage.setItem('studentName', loginData.user.name);
-            setAuthToken(loginData.access_token);
-            setStudentName(loginData.user.name);
-            setIsAdmin(loginData.user.is_admin);
-            setIsLoggedIn(true);
-            setScreen('home');
-            loadData();
-            setLoading(false);
-            return true;
-          }
-        } catch (e) {
-          console.log('Login error:', e);
-        }
-      }
-      
-      // New user - show registration
-      setNewUserEmail(userEmail);
-      setNewUserFirstName(firstName || '');
-      setNewUserSurname(surname || '');
-      setNewUserDOB('');
-      setDobError('');
-      setShowRegistrationModal(true);
-      setLoading(false);
-      return true;
-    };
+    }
 
-    // Web OAuth fallback (works without Firebase Console SHA setup)
-    const handleWebOAuthFallback = async () => {
-      try {
-        const clientId = '624055621679-3rf426rrdrm0cdn5dpjftjg0it11pfsk.apps.googleusercontent.com';
-        const redirectUri = AuthSession.makeRedirectUri({ scheme: 'com.cbseai.ganitaprakash', path: 'auth' });
-        
-        const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
-          `client_id=${clientId}&` +
-          `redirect_uri=${encodeURIComponent(redirectUri)}&` +
-          `response_type=token&` +
-          `scope=${encodeURIComponent('openid profile email')}&` +
-          `prompt=select_account`;
-        
-        const result = await AuthSession.startAsync({ authUrl });
-        
-        let accessToken = null;
-        if (result.type === 'success') {
-          if (result.params && result.params.access_token) {
-            accessToken = result.params.access_token;
-          } else if (result.url) {
-            const urlFragment = result.url.split('#')[1];
-            if (urlFragment) {
-              const params = new URLSearchParams(urlFragment);
-              accessToken = params.get('access_token');
-            }
-          }
-        }
-        
-        if (accessToken) {
-          const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-            headers: { Authorization: `Bearer ${accessToken}` }
-          });
-          const userInfo = await userInfoResponse.json();
-          
-          if (userInfo.email) {
-            await processUserAfterGoogleAuth(userInfo.email, userInfo.given_name, userInfo.family_name);
-            return true;
-          }
-        }
-        return false;
-      } catch (error) {
-        console.log('Web OAuth error:', error);
-        return false;
-      }
-    };
+    // New user - show registration
+    setNewUserEmail(userEmail);
+    setNewUserFirstName(firstName || '');
+    setNewUserSurname(surname || '');
+    setNewUserDOB('');
+    setDobError('');
+    setShowRegistrationModal(true);
+    setLoading(false);
+    return true;
+  };
 
-    // Google Sign-In with automatic fallback
-    const handleGoogleSignIn = async () => {
-      setLoading(true);
-      
-      // Try native Firebase Google Sign-In first
-      try {
-        await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-        const signInResult = await GoogleSignin.signIn();
-        const idToken = signInResult.data?.idToken || signInResult.idToken;
-        
-        if (idToken) {
-          const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-          const firebaseUserCredential = await auth().signInWithCredential(googleCredential);
-          const firebaseUser = firebaseUserCredential.user;
-          
-          if (firebaseUser.email) {
-            const nameParts = (firebaseUser.displayName || '').split(' ');
-            await processUserAfterGoogleAuth(firebaseUser.email, nameParts[0], nameParts.slice(1).join(' '));
-            return;
+  // Web OAuth fallback (works without Firebase Console SHA setup)
+  const handleWebOAuthFallback = async () => {
+    try {
+      const clientId = '624055621679-3rf426rrdrm0cdn5dpjftjg0it11pfsk.apps.googleusercontent.com';
+      const redirectUri = AuthSession.makeRedirectUri({ scheme: 'com.cbseai.ganitaprakash', path: 'auth' });
+
+      const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+        `client_id=${clientId}&` +
+        `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+        `response_type=token&` +
+        `scope=${encodeURIComponent('openid profile email')}&` +
+        `prompt=select_account`;
+
+      const result = await AuthSession.startAsync({ authUrl });
+
+      let accessToken = null;
+      if (result.type === 'success') {
+        if (result.params && result.params.access_token) {
+          accessToken = result.params.access_token;
+        } else if (result.url) {
+          const urlFragment = result.url.split('#')[1];
+          if (urlFragment) {
+            const params = new URLSearchParams(urlFragment);
+            accessToken = params.get('access_token');
           }
         }
-      } catch (nativeError) {
-        console.log('Native Sign-In failed:', nativeError.code || nativeError.message);
-        
-        // User cancelled - stop
-        if (nativeError.code === statusCodes.SIGN_IN_CANCELLED) {
-          setLoading(false);
+      }
+
+      if (accessToken) {
+        const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        const userInfo = await userInfoResponse.json();
+
+        if (userInfo.email) {
+          await processUserAfterGoogleAuth(userInfo.email, userInfo.given_name, userInfo.family_name);
+          return true;
+        }
+      }
+      return false;
+    } catch (error) {
+      console.log('Web OAuth error:', error);
+      return false;
+    }
+  };
+
+  // Google Sign-In with automatic fallback
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+
+    // Try native Firebase Google Sign-In first
+    try {
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const signInResult = await GoogleSignin.signIn();
+      const idToken = signInResult.data?.idToken || signInResult.idToken;
+
+      if (idToken) {
+        const googleCredential = auth.GoogleAuthProvider.credential(idToken);
+        const firebaseUserCredential = await auth().signInWithCredential(googleCredential);
+        const firebaseUser = firebaseUserCredential.user;
+
+        if (firebaseUser.email) {
+          const nameParts = (firebaseUser.displayName || '').split(' ');
+          await processUserAfterGoogleAuth(firebaseUser.email, nameParts[0], nameParts.slice(1).join(' '));
           return;
         }
-        
-        // DEVELOPER_ERROR or other errors - try web OAuth fallback
-        console.log('Trying web OAuth fallback...');
-        const webSuccess = await handleWebOAuthFallback();
-        if (webSuccess) return;
       }
-      
-      setLoading(false);
-      Alert.alert('Sign-In Failed', 'Please try again');
-    };
-    
-    // Complete registration with First Name, Surname, and DOB
-    const completeRegistration = async () => {
-      if (!newUserFirstName.trim()) {
-        Alert.alert('Error', 'Please enter your First Name');
-        return;
-      }
-      if (!newUserSurname.trim()) {
-        Alert.alert('Error', 'Please enter your Surname');
-        return;
-      }
-      if (!newUserDOB || newUserDOB.length !== 10) {
-        Alert.alert('Error', 'Please enter your Date of Birth (DD/MM/YYYY)');
-        return;
-      }
-      if (dobError) {
-        Alert.alert('Error', dobError);
-        return;
-      }
-      
-      setLoading(true);
-      setShowRegistrationModal(false);
-      
-      const fullName = `${newUserFirstName.trim()} ${newUserSurname.trim()}`;
-      const email = newUserEmail;
-      
-      try {
-        const isAdminUser = email === ADMIN_EMAIL;
-        
-        // Register user on backend
-        let backendToken = null;
-        let backendUserId = Date.now();
-        try {
-          const registerResponse = await fetch(`${API_URL}/api/auth/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-              username: email, 
-              password: 'google-oauth-' + Date.now(), 
-              name: fullName,
-              platform: 'apk',
-              dob: newUserDOB
-            }),
-          });
-          if (registerResponse.ok) {
-            const registerData = await registerResponse.json();
-            backendToken = registerData.access_token;
-            backendUserId = registerData.user?.id || backendUserId;
-          } else {
-            // User might already exist, try to login
-            const loginResponse = await fetch(`${API_URL}/api/auth/login`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ username: email, password: 'google-auth', platform: 'apk' }),
-            });
-            if (loginResponse.ok) {
-              const loginData = await loginResponse.json();
-              backendToken = loginData.access_token;
-              backendUserId = loginData.user?.id || backendUserId;
-            }
-          }
-        } catch (backendError) {
-          console.log('Backend registration error:', backendError);
-        }
-        
-        const finalToken = backendToken || ('google-oauth-' + Date.now());
-        const userData = { 
-          name: fullName, 
-          firstName: newUserFirstName.trim(),
-          surname: newUserSurname.trim(),
-          dob: newUserDOB,
-          is_admin: isAdminUser, 
-          id: backendUserId, 
-          email: email 
-        };
-        await AsyncStorage.setItem('authToken', finalToken);
-        await AsyncStorage.setItem('userData', JSON.stringify(userData));
-        await AsyncStorage.setItem('studentName', fullName);
-        setAuthToken(finalToken);
-        setStudentName(fullName);
-        setIsAdmin(isAdminUser);
-        setIsLoggedIn(true);
-        setScreen('home');
-        loadData();
-        
-        // Check if today is birthday
-        checkBirthdayWish();
-      } catch (e) {
-        Alert.alert('Error', 'Registration failed. Please try again.');
-      }
-      setLoading(false);
-    };
-    
-    // Process Google Sign-In with real user data from OAuth
-    const processGoogleSignInWithData = async (email, displayName) => {
-      try {
-        const isAdminUser = email === ADMIN_EMAIL;
-        
-        // Register user on backend for admin dashboard visibility
-        let backendToken = null;
-        let backendUserId = Date.now();
-        try {
-          const registerResponse = await fetch(`${API_URL}/api/auth/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-              username: email, 
-              password: 'google-oauth-' + Date.now(), 
-              name: displayName,
-              platform: 'apk'
-            }),
-          });
-          if (registerResponse.ok) {
-            const registerData = await registerResponse.json();
-            backendToken = registerData.access_token;
-            backendUserId = registerData.user?.id || backendUserId;
-          } else {
-            // User might already exist, try to login
-            const loginResponse = await fetch(`${API_URL}/api/auth/login`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ username: email, password: 'google-auth', platform: 'apk' }),
-            });
-            if (loginResponse.ok) {
-              const loginData = await loginResponse.json();
-              backendToken = loginData.access_token;
-              backendUserId = loginData.user?.id || backendUserId;
-            }
-          }
-        } catch (backendError) {
-          console.log('Backend registration error:', backendError);
-        }
-        
-        const finalToken = backendToken || ('google-oauth-' + Date.now());
-        const userData = { 
-          name: displayName, 
-          is_admin: isAdminUser, 
-          id: backendUserId, 
-          email: email 
-        };
-        await AsyncStorage.setItem('authToken', finalToken);
-        await AsyncStorage.setItem('userData', JSON.stringify(userData));
-        await AsyncStorage.setItem('studentName', displayName);
-        setAuthToken(finalToken);
-        setStudentName(displayName);
-        setIsAdmin(isAdminUser);
-        setIsLoggedIn(true);
-        setScreen('home');
-        loadData();
-      } catch (e) {
-        Alert.alert('Error', 'Google Sign-In failed. Please try again.');
-      }
-    };
+    } catch (nativeError) {
+      console.log('Native Sign-In failed:', nativeError.code || nativeError.message);
 
-    // Fallback: Process Google Sign-In with entered email (if OAuth fails)
-    const processGoogleSignIn = async () => {
-      if (!googleEmail.trim()) {
-        Alert.alert('Error', 'Please enter your Google email address');
+      // User cancelled - stop
+      if (nativeError.code === statusCodes.SIGN_IN_CANCELLED) {
+        setLoading(false);
         return;
       }
-      if (!googleEmail.includes('@')) {
-        Alert.alert('Error', 'Please enter a valid email address');
-        return;
-      }
-      setLoading(true);
-      setShowGoogleModal(false);
+
+      // DEVELOPER_ERROR or other errors - try web OAuth fallback
+      console.log('Trying web OAuth fallback...');
+      const webSuccess = await handleWebOAuthFallback();
+      if (webSuccess) return;
+    }
+
+    setLoading(false);
+    Alert.alert('Sign-In Failed', 'Please try again');
+  };
+
+  // Complete registration with First Name, Surname, and DOB
+  const completeRegistration = async () => {
+    if (!newUserFirstName.trim()) {
+      Alert.alert('Error', 'Please enter your First Name');
+      return;
+    }
+    if (!newUserSurname.trim()) {
+      Alert.alert('Error', 'Please enter your Surname');
+      return;
+    }
+    if (!newUserDOB || newUserDOB.length !== 10) {
+      Alert.alert('Error', 'Please enter your Date of Birth (DD/MM/YYYY)');
+      return;
+    }
+    if (dobError) {
+      Alert.alert('Error', dobError);
+      return;
+    }
+
+    setLoading(true);
+    setShowRegistrationModal(false);
+
+    const fullName = `${newUserFirstName.trim()} ${newUserSurname.trim()}`;
+    const email = newUserEmail;
+
+    try {
+      const isAdminUser = email === ADMIN_EMAIL;
+
+      // Register user on backend
+      let backendToken = null;
+      let backendUserId = Date.now();
       try {
-        const email = googleEmail.trim();
-        const isAdminUser = email === ADMIN_EMAIL;
-        
-        // Check if user already has a saved name
-        const existingUserData = await AsyncStorage.getItem('userData');
-        let savedName = null;
-        let savedEmail = null;
-        if (existingUserData) {
-          const parsed = JSON.parse(existingUserData);
-          savedEmail = parsed.email;
-          if (parsed.email === email && parsed.name && !parsed.name.includes('@')) {
-            savedName = parsed.name;
-          }
-        }
-        
-        // Clear previous user data if different email
-        if (savedEmail && savedEmail !== email) {
-          await AsyncStorage.removeItem('authToken');
-          await AsyncStorage.removeItem('userData');
-          await AsyncStorage.removeItem('studentName');
-          await AsyncStorage.removeItem('chapterProgress');
-          await AsyncStorage.removeItem('chapterScores');
-          await AsyncStorage.removeItem('certificates');
-        }
-        
-        // Use saved name or show registration modal for new users
-        // Never use "Student" as fallback - always use actual user name
-        const displayName = savedName || (isAdminUser ? 'Master Admin' : '');
-        
-        // Check if user exists on backend using check-user endpoint
-        let backendToken = null;
-        let backendUserId = Date.now();
-        let existingUserName = displayName;
-        try {
-          const checkResponse = await fetch(`${API_URL}/api/auth/check-user`, {
+        const registerResponse = await fetch(`${API_URL}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: email,
+            password: 'google-oauth-' + Date.now(),
+            name: fullName,
+            platform: 'apk',
+            dob: newUserDOB
+          }),
+        });
+        if (registerResponse.ok) {
+          const registerData = await registerResponse.json();
+          backendToken = registerData.access_token;
+          backendUserId = registerData.user?.id || backendUserId;
+        } else {
+          // User might already exist, try to login
+          const loginResponse = await fetch(`${API_URL}/api/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: email }),
+            body: JSON.stringify({ username: email, password: 'google-auth', platform: 'apk' }),
           });
-          if (checkResponse.ok) {
-            const checkData = await checkResponse.json();
-            if (checkData.exists) {
-              // User exists - use google-login endpoint (no password needed)
-              const loginResponse = await fetch(`${API_URL}/api/auth/google-login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: email }),
-              });
-              if (loginResponse.ok) {
-                const loginData = await loginResponse.json();
-                backendToken = loginData.access_token;
-                backendUserId = loginData.user?.id || backendUserId;
-                existingUserName = loginData.user?.name || displayName;
-              }
-            } else {
-              // New user - register
-              const registerResponse = await fetch(`${API_URL}/api/auth/register`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                  username: email, 
-                  password: 'google-' + Date.now(), 
-                  name: displayName,
-                  platform: 'apk'
-                }),
-              });
-              if (registerResponse.ok) {
-                const registerData = await registerResponse.json();
-                backendToken = registerData.access_token;
-                backendUserId = registerData.user?.id || backendUserId;
-              }
+          if (loginResponse.ok) {
+            const loginData = await loginResponse.json();
+            backendToken = loginData.access_token;
+            backendUserId = loginData.user?.id || backendUserId;
+          }
+        }
+      } catch (backendError) {
+        console.log('Backend registration error:', backendError);
+      }
+
+      const finalToken = backendToken || ('google-oauth-' + Date.now());
+      const userData = {
+        name: fullName,
+        firstName: newUserFirstName.trim(),
+        surname: newUserSurname.trim(),
+        dob: newUserDOB,
+        is_admin: isAdminUser,
+        id: backendUserId,
+        email: email
+      };
+      await AsyncStorage.setItem('authToken', finalToken);
+      await AsyncStorage.setItem('userData', JSON.stringify(userData));
+      await AsyncStorage.setItem('studentName', fullName);
+      setAuthToken(finalToken);
+      setStudentName(fullName);
+      setIsAdmin(isAdminUser);
+      setIsLoggedIn(true);
+      setScreen('home');
+      loadData();
+
+      // Check if today is birthday
+      checkBirthdayWish();
+    } catch (e) {
+      Alert.alert('Error', 'Registration failed. Please try again.');
+    }
+    setLoading(false);
+  };
+
+  // Process Google Sign-In with real user data from OAuth
+  const processGoogleSignInWithData = async (email, displayName) => {
+    try {
+      const isAdminUser = email === ADMIN_EMAIL;
+
+      // Register user on backend for admin dashboard visibility
+      let backendToken = null;
+      let backendUserId = Date.now();
+      try {
+        const registerResponse = await fetch(`${API_URL}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: email,
+            password: 'google-oauth-' + Date.now(),
+            name: displayName,
+            platform: 'apk'
+          }),
+        });
+        if (registerResponse.ok) {
+          const registerData = await registerResponse.json();
+          backendToken = registerData.access_token;
+          backendUserId = registerData.user?.id || backendUserId;
+        } else {
+          // User might already exist, try to login
+          const loginResponse = await fetch(`${API_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: email, password: 'google-auth', platform: 'apk' }),
+          });
+          if (loginResponse.ok) {
+            const loginData = await loginResponse.json();
+            backendToken = loginData.access_token;
+            backendUserId = loginData.user?.id || backendUserId;
+          }
+        }
+      } catch (backendError) {
+        console.log('Backend registration error:', backendError);
+      }
+
+      const finalToken = backendToken || ('google-oauth-' + Date.now());
+      const userData = {
+        name: displayName,
+        is_admin: isAdminUser,
+        id: backendUserId,
+        email: email
+      };
+      await AsyncStorage.setItem('authToken', finalToken);
+      await AsyncStorage.setItem('userData', JSON.stringify(userData));
+      await AsyncStorage.setItem('studentName', displayName);
+      setAuthToken(finalToken);
+      setStudentName(displayName);
+      setIsAdmin(isAdminUser);
+      setIsLoggedIn(true);
+      setScreen('home');
+      loadData();
+    } catch (e) {
+      Alert.alert('Error', 'Google Sign-In failed. Please try again.');
+    }
+  };
+
+  // Fallback: Process Google Sign-In with entered email (if OAuth fails)
+  const processGoogleSignIn = async () => {
+    if (!googleEmail.trim()) {
+      Alert.alert('Error', 'Please enter your Google email address');
+      return;
+    }
+    if (!googleEmail.includes('@')) {
+      Alert.alert('Error', 'Please enter a valid email address');
+      return;
+    }
+    setLoading(true);
+    setShowGoogleModal(false);
+    try {
+      const email = googleEmail.trim();
+      const isAdminUser = email === ADMIN_EMAIL;
+
+      // Check if user already has a saved name
+      const existingUserData = await AsyncStorage.getItem('userData');
+      let savedName = null;
+      let savedEmail = null;
+      if (existingUserData) {
+        const parsed = JSON.parse(existingUserData);
+        savedEmail = parsed.email;
+        if (parsed.email === email && parsed.name && !parsed.name.includes('@')) {
+          savedName = parsed.name;
+        }
+      }
+
+      // Clear previous user data if different email
+      if (savedEmail && savedEmail !== email) {
+        await AsyncStorage.removeItem('authToken');
+        await AsyncStorage.removeItem('userData');
+        await AsyncStorage.removeItem('studentName');
+        await AsyncStorage.removeItem('chapterProgress');
+        await AsyncStorage.removeItem('chapterScores');
+        await AsyncStorage.removeItem('certificates');
+      }
+
+      // Use saved name or show registration modal for new users
+      // Never use "Student" as fallback - always use actual user name
+      const displayName = savedName || (isAdminUser ? 'Master Admin' : '');
+
+      // Check if user exists on backend using check-user endpoint
+      let backendToken = null;
+      let backendUserId = Date.now();
+      let existingUserName = displayName;
+      try {
+        const checkResponse = await fetch(`${API_URL}/api/auth/check-user`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email }),
+        });
+        if (checkResponse.ok) {
+          const checkData = await checkResponse.json();
+          if (checkData.exists) {
+            // User exists - use google-login endpoint (no password needed)
+            const loginResponse = await fetch(`${API_URL}/api/auth/google-login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: email }),
+            });
+            if (loginResponse.ok) {
+              const loginData = await loginResponse.json();
+              backendToken = loginData.access_token;
+              backendUserId = loginData.user?.id || backendUserId;
+              existingUserName = loginData.user?.name || displayName;
+            }
+          } else {
+            // New user - register
+            const registerResponse = await fetch(`${API_URL}/api/auth/register`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                username: email,
+                password: 'google-' + Date.now(),
+                name: displayName,
+                platform: 'apk'
+              }),
+            });
+            if (registerResponse.ok) {
+              const registerData = await registerResponse.json();
+              backendToken = registerData.access_token;
+              backendUserId = registerData.user?.id || backendUserId;
             }
           }
-        } catch (backendError) {
-          console.log('Backend registration error:', backendError);
         }
-        
-        const finalToken = backendToken || ('google-' + Date.now());
-        const finalName = existingUserName || displayName;
-        const userData = { 
-          name: finalName, 
-          is_admin: isAdminUser, 
-          id: backendUserId, 
-          email: email 
-        };
-        await AsyncStorage.setItem('authToken', finalToken);
-        await AsyncStorage.setItem('userData', JSON.stringify(userData));
-        setAuthToken(finalToken);
-        setStudentName(finalName);
-        setIsAdmin(isAdminUser);
-        setIsLoggedIn(true);
-        setScreen('home');
-        loadData();
-      
-        // Only show registration modal for new users who don't have a name yet
-        if (!finalName && !isAdminUser) {
-          setShowRegistrationModal(true);
-          setNewUserEmail(email);
-        }
-      } catch (e) {
-        Alert.alert('Error', 'Google Sign-In failed. Please try again.');
+      } catch (backendError) {
+        console.log('Backend registration error:', backendError);
       }
-      setLoading(false);
-    };
+
+      const finalToken = backendToken || ('google-' + Date.now());
+      const finalName = existingUserName || displayName;
+      const userData = {
+        name: finalName,
+        is_admin: isAdminUser,
+        id: backendUserId,
+        email: email
+      };
+      await AsyncStorage.setItem('authToken', finalToken);
+      await AsyncStorage.setItem('userData', JSON.stringify(userData));
+      setAuthToken(finalToken);
+      setStudentName(finalName);
+      setIsAdmin(isAdminUser);
+      setIsLoggedIn(true);
+      setScreen('home');
+      loadData();
+
+      // Only show registration modal for new users who don't have a name yet
+      if (!finalName && !isAdminUser) {
+        setShowRegistrationModal(true);
+        setNewUserEmail(email);
+      }
+    } catch (e) {
+      Alert.alert('Error', 'Google Sign-In failed. Please try again.');
+    }
+    setLoading(false);
+  };
 
   // Login Screen - Matching old app UI exactly
   const renderLogin = () => (
@@ -7869,7 +8010,7 @@ export default function App() {
       <View style={styles.loginCard}>
         <Text style={styles.welcomeTitle}>{isRegistering ? 'Create Account' : 'Welcome Back!'}</Text>
         <Text style={styles.welcomeSubtitle}>{isRegistering ? 'Register to start learning' : 'Sign in to continue learning'}</Text>
-        
+
         {isRegistering && (
           <View style={styles.inputContainer}>
             <Text style={styles.inputIcon}>👤</Text>
@@ -7882,7 +8023,7 @@ export default function App() {
             />
           </View>
         )}
-        
+
         <View style={styles.inputContainer}>
           <Text style={styles.inputIcon}>✉️</Text>
           <TextInput
@@ -7895,7 +8036,7 @@ export default function App() {
             keyboardType="email-address"
           />
         </View>
-        
+
         <View style={styles.inputContainer}>
           <Text style={styles.inputIcon}>🔒</Text>
           <TextInput
@@ -7996,12 +8137,12 @@ export default function App() {
           const isPDF = item.message_type === 'pdf' || (item.content && item.content.toLowerCase().endsWith('.pdf'));
           const isImage = item.message_type === 'image' || (item.content && (item.content.toLowerCase().endsWith('.jpg') || item.content.toLowerCase().endsWith('.png')));
           const isVoice = item.message_type === 'voice' || (item.content && item.content.startsWith('[Voice Message'));
-          
+
           return (
             <View style={[styles.chatBubble, isAdminMsg ? styles.adminBubble : styles.userBubble]}>
               {isAdminMsg && <Text style={styles.adminLabel}>Master Admin</Text>}
               {isPDF ? (
-                <TouchableOpacity 
+                <TouchableOpacity
                   onPress={async () => {
                     try {
                       // Open PDF using system viewer via Linking
@@ -8015,40 +8156,40 @@ export default function App() {
                       Alert.alert('Error', 'Could not open PDF file');
                     }
                   }}
-                  style={{flexDirection: 'row', alignItems: 'center', padding: 10, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 8}}
+                  style={{ flexDirection: 'row', alignItems: 'center', padding: 10, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 8 }}
                 >
-                  <Text style={{fontSize: 24, marginRight: 10}}>📄</Text>
+                  <Text style={{ fontSize: 24, marginRight: 10 }}>📄</Text>
                   <View>
                     <Text style={[styles.chatBubbleText, isAdminMsg ? styles.adminBubbleText : styles.userBubbleText]}>PDF Document</Text>
-                    <Text style={{color: '#888', fontSize: 12}}>Tap to open</Text>
+                    <Text style={{ color: '#888', fontSize: 12 }}>Tap to open</Text>
                   </View>
                 </TouchableOpacity>
               ) : isImage ? (
                 <TouchableOpacity onPress={() => item.file_url && Linking.openURL(item.file_url)}>
-                  <Text style={{fontSize: 24}}>🖼️</Text>
+                  <Text style={{ fontSize: 24 }}>🖼️</Text>
                   <Text style={[styles.chatBubbleText, isAdminMsg ? styles.adminBubbleText : styles.userBubbleText]}>Image - Tap to view</Text>
                 </TouchableOpacity>
               ) : isVoice ? (
-                <TouchableOpacity 
+                <TouchableOpacity
                   onPress={() => item.voice_data && playVoiceMessage(item.voice_data, index)}
-                  style={{flexDirection: 'row', alignItems: 'center', padding: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 20, minWidth: 150}}
+                  style={{ flexDirection: 'row', alignItems: 'center', padding: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 20, minWidth: 150 }}
                 >
-                  <View style={{width: 36, height: 36, borderRadius: 18, backgroundColor: playingVoiceId === index ? '#FF5252' : '#00E5FF', justifyContent: 'center', alignItems: 'center', marginRight: 10}}>
-                    <Text style={{fontSize: 16, color: '#fff'}}>{playingVoiceId === index ? '⏸' : '▶'}</Text>
+                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: playingVoiceId === index ? '#FF5252' : '#00E5FF', justifyContent: 'center', alignItems: 'center', marginRight: 10 }}>
+                    <Text style={{ fontSize: 16, color: '#fff' }}>{playingVoiceId === index ? '⏸' : '▶'}</Text>
                   </View>
-                  <View style={{flex: 1}}>
-                    <View style={{height: 20, flexDirection: 'row', alignItems: 'center'}}>
+                  <View style={{ flex: 1 }}>
+                    <View style={{ height: 20, flexDirection: 'row', alignItems: 'center' }}>
                       {[...Array(12)].map((_, i) => (
-                        <View key={i} style={{width: 3, height: 4 + Math.random() * 12, backgroundColor: playingVoiceId === index ? '#FF5252' : 'rgba(0,229,255,0.6)', marginHorizontal: 1, borderRadius: 2}} />
+                        <View key={i} style={{ width: 3, height: 4 + Math.random() * 12, backgroundColor: playingVoiceId === index ? '#FF5252' : 'rgba(0,229,255,0.6)', marginHorizontal: 1, borderRadius: 2 }} />
                       ))}
                     </View>
-                    <Text style={{color: 'rgba(255,255,255,0.6)', fontSize: 11, marginTop: 2}}>{item.duration ? `${item.duration}s` : 'Voice'}</Text>
+                    <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, marginTop: 2 }}>{item.duration ? `${item.duration}s` : 'Voice'}</Text>
                   </View>
                 </TouchableOpacity>
               ) : (
                 <Text style={[styles.chatBubbleText, isAdminMsg ? styles.adminBubbleText : styles.userBubbleText]}>{item.content}</Text>
               )}
-              <Text style={styles.chatBubbleTime}>{new Date(item.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</Text>
+              <Text style={styles.chatBubbleTime}>{new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
             </View>
           );
         }}
@@ -8057,23 +8198,23 @@ export default function App() {
 
       {/* Input Bar - WhatsApp style with voice recording */}
       {isRecording ? (
-        <View style={[styles.chatInputBar, {backgroundColor: 'rgba(255,82,82,0.15)', borderColor: '#FF5252'}]}>
-          <TouchableOpacity 
-            style={{width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,82,82,0.2)', justifyContent: 'center', alignItems: 'center'}}
+        <View style={[styles.chatInputBar, { backgroundColor: 'rgba(255,82,82,0.15)', borderColor: '#FF5252' }]}>
+          <TouchableOpacity
+            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,82,82,0.2)', justifyContent: 'center', alignItems: 'center' }}
             onPress={cancelVoiceRecording}
           >
-            <Text style={{fontSize: 18, color: '#FF5252'}}>✕</Text>
+            <Text style={{ fontSize: 18, color: '#FF5252' }}>✕</Text>
           </TouchableOpacity>
-          <View style={{flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}}>
-            <View style={{width: 12, height: 12, borderRadius: 6, backgroundColor: '#FF5252', marginRight: 8, opacity: recordingDuration % 2 === 0 ? 1 : 0.5}} />
-            <Text style={{color: '#FF5252', fontSize: 16, fontWeight: 'bold'}}>{formatRecordingTime(recordingDuration)}</Text>
-            <Text style={{color: 'rgba(255,82,82,0.7)', fontSize: 12, marginLeft: 10}}>Recording...</Text>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: '#FF5252', marginRight: 8, opacity: recordingDuration % 2 === 0 ? 1 : 0.5 }} />
+            <Text style={{ color: '#FF5252', fontSize: 16, fontWeight: 'bold' }}>{formatRecordingTime(recordingDuration)}</Text>
+            <Text style={{ color: 'rgba(255,82,82,0.7)', fontSize: 12, marginLeft: 10 }}>Recording...</Text>
           </View>
-          <TouchableOpacity 
-            style={{width: 50, height: 50, borderRadius: 25, backgroundColor: '#00E5FF', justifyContent: 'center', alignItems: 'center'}}
+          <TouchableOpacity
+            style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: '#00E5FF', justifyContent: 'center', alignItems: 'center' }}
             onPress={stopVoiceRecording}
           >
-            <Text style={{fontSize: 20, color: '#fff'}}>➤</Text>
+            <Text style={{ fontSize: 20, color: '#fff' }}>➤</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -8097,12 +8238,12 @@ export default function App() {
               {chatLoading ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.chatSendIcon}>➤</Text>}
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity 
-              style={[styles.chatMicBtn, {backgroundColor: '#075E54'}]}
+            <TouchableOpacity
+              style={[styles.chatMicBtn, { backgroundColor: '#075E54' }]}
               onPress={startVoiceRecording}
               disabled={chatLoading}
             >
-              <Text style={[styles.chatMicIcon, {color: '#fff'}]}>🎤</Text>
+              <Text style={[styles.chatMicIcon, { color: '#fff' }]}>🎤</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -8120,37 +8261,37 @@ export default function App() {
 
   const renderAIAssistant = () => (
     <View style={styles.container}>
-      <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <TouchableOpacity style={styles.backBtn} onPress={() => { setScreen('chapter'); setShowLanguageSelector(true); setAiMessages([]); }}>
           <Text style={styles.backBtnText}>Back to Chapter</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
-          style={{backgroundColor: '#8B5CF6', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8}}
+        <TouchableOpacity
+          style={{ backgroundColor: '#8B5CF6', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 }}
           onPress={() => setShowAiSidebar(!showAiSidebar)}
         >
-          <Text style={{color: '#fff', fontSize: 14}}>📋 Recent Chats</Text>
+          <Text style={{ color: '#fff', fontSize: 14 }}>📋 Recent Chats</Text>
         </TouchableOpacity>
       </View>
 
       {/* Recent Chats Sidebar */}
       {showAiSidebar && (
-        <View style={{backgroundColor: '#2A2A4E', borderRadius: 12, padding: 16, marginVertical: 10}}>
-          <Text style={{color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 10}}>Recent Chats</Text>
+        <View style={{ backgroundColor: '#2A2A4E', borderRadius: 12, padding: 16, marginVertical: 10 }}>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 10 }}>Recent Chats</Text>
           {aiChatHistory.length === 0 ? (
-            <Text style={{color: '#888', fontSize: 14}}>No recent chats yet. Start asking questions!</Text>
+            <Text style={{ color: '#888', fontSize: 14 }}>No recent chats yet. Start asking questions!</Text>
           ) : (
             aiChatHistory.slice(0, 5).map((chat, index) => (
-              <TouchableOpacity 
-                key={index} 
-                style={{backgroundColor: '#1A1A2E', padding: 10, borderRadius: 8, marginBottom: 8}}
+              <TouchableOpacity
+                key={index}
+                style={{ backgroundColor: '#1A1A2E', padding: 10, borderRadius: 8, marginBottom: 8 }}
                 onPress={() => {
                   setAiMessages(chat.messages);
                   setShowAiSidebar(false);
                 }}
               >
-                <Text style={{color: '#8B5CF6', fontSize: 12}}>{chat.chapter}</Text>
-                <Text style={{color: '#fff', fontSize: 14}} numberOfLines={1}>{chat.preview}</Text>
-                <Text style={{color: '#666', fontSize: 10}}>{chat.date}</Text>
+                <Text style={{ color: '#8B5CF6', fontSize: 12 }}>{chat.chapter}</Text>
+                <Text style={{ color: '#fff', fontSize: 14 }} numberOfLines={1}>{chat.preview}</Text>
+                <Text style={{ color: '#666', fontSize: 10 }}>{chat.date}</Text>
               </TouchableOpacity>
             ))
           )}
@@ -8197,13 +8338,13 @@ export default function App() {
               <View style={[styles.aiMessage, item.role === 'user' ? styles.userMessage : styles.assistantMessage]}>
                 <Text style={[styles.aiMessageText, item.role === 'user' && styles.userMessageText]}>{item.content}</Text>
                 {item.role === 'assistant' && item.content !== 'Thinking...' && (
-                  <View style={{flexDirection: 'row', gap: 8, marginTop: 8}}>
-                    <TouchableOpacity 
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                    <TouchableOpacity
                       style={styles.speakerBtn}
                       onPress={() => {
                         setIsSpeaking(true);
-                        Speech.speak(item.content, { 
-                          language: selectedLanguage || 'en', 
+                        Speech.speak(item.content, {
+                          language: selectedLanguage || 'en',
                           rate: 0.9,
                           onDone: () => setIsSpeaking(false),
                           onStopped: () => setIsSpeaking(false),
@@ -8214,8 +8355,8 @@ export default function App() {
                       <Text style={styles.speakerBtnText}>🔊 Listen</Text>
                     </TouchableOpacity>
                     {isSpeaking && (
-                      <TouchableOpacity 
-                        style={[styles.speakerBtn, {backgroundColor: '#EF4444'}]}
+                      <TouchableOpacity
+                        style={[styles.speakerBtn, { backgroundColor: '#EF4444' }]}
                         onPress={() => {
                           Speech.stop();
                           setIsSpeaking(false);
@@ -8267,17 +8408,17 @@ export default function App() {
       const response = await fetch(`${API_URL}/api/webrtc/offer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
-        body: JSON.stringify({ 
-          target_user_id: user.id, 
+        body: JSON.stringify({
+          target_user_id: user.id,
           sdp: 'mobile_call_request',
-          call_type: type 
+          call_type: type
         })
       });
       if (response.ok) {
         const data = await response.json();
         setActiveCall(data.call_id);
         setCallStatus('Calling ' + user.name + '...');
-        
+
         // Open in-app WebView for WebRTC call instead of external browser
         const callUrl = `https://cbse-ai-learning-app-o4rl0um1.devinapps.com?autoLogin=true&token=${authToken}&callId=${data.call_id}&callType=${type}&targetUserId=${user.id}&mode=call`;
         setCallWebViewUrl(callUrl);
@@ -8351,22 +8492,22 @@ export default function App() {
 
       {/* Quick Navigation for Admin - Access to Chapters and Progress */}
       <View style={styles.adminQuickNav}>
-        <TouchableOpacity 
-          style={[styles.adminNavBtn, {backgroundColor: '#8B5CF6'}]} 
+        <TouchableOpacity
+          style={[styles.adminNavBtn, { backgroundColor: '#8B5CF6' }]}
           onPress={() => setScreen('home')}
         >
           <Text style={styles.adminNavIcon}>📚</Text>
           <Text style={styles.adminNavText}>View Chapters</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
-          style={[styles.adminNavBtn, {backgroundColor: '#14B8A6'}]} 
+        <TouchableOpacity
+          style={[styles.adminNavBtn, { backgroundColor: '#14B8A6' }]}
           onPress={() => setScreen('progress')}
         >
           <Text style={styles.adminNavIcon}>📊</Text>
           <Text style={styles.adminNavText}>View Progress</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
-          style={[styles.adminNavBtn, {backgroundColor: '#F59E0B'}]} 
+        <TouchableOpacity
+          style={[styles.adminNavBtn, { backgroundColor: '#F59E0B' }]}
           onPress={() => setScreen('certificates')}
         >
           <Text style={styles.adminNavIcon}>🏅</Text>
@@ -8375,52 +8516,54 @@ export default function App() {
       </View>
 
       {/* Remove All Accounts Button */}
-      <TouchableOpacity 
-        style={{backgroundColor: '#DC2626', borderRadius: 12, padding: 16, marginBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}}
+      <TouchableOpacity
+        style={{ backgroundColor: '#DC2626', borderRadius: 12, padding: 16, marginBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}
         onPress={() => {
           Alert.alert(
             'Remove All Accounts',
             'Are you sure you want to DELETE ALL USER ACCOUNTS? This will remove all students and their data. Only the admin account will remain. This action CANNOT be undone!',
             [
               { text: 'Cancel', style: 'cancel' },
-              { text: 'DELETE ALL', style: 'destructive', onPress: async () => {
-                try {
-                  const response = await fetch(`${API_URL}/api/admin/reset-system`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${authToken}` }
-                  });
-                  if (response.ok) {
-                    const data = await response.json();
-                    Alert.alert('Success', `Deleted ${data.deleted_count} accounts. Only admin account remains.`);
-                    loadAdminDashboard();
-                  } else {
-                    Alert.alert('Error', 'Failed to delete accounts');
+              {
+                text: 'DELETE ALL', style: 'destructive', onPress: async () => {
+                  try {
+                    const response = await fetch(`${API_URL}/api/admin/reset-system`, {
+                      method: 'DELETE',
+                      headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+                    if (response.ok) {
+                      const data = await response.json();
+                      Alert.alert('Success', `Deleted ${data.deleted_count} accounts. Only admin account remains.`);
+                      loadAdminDashboard();
+                    } else {
+                      Alert.alert('Error', 'Failed to delete accounts');
+                    }
+                  } catch (error) {
+                    Alert.alert('Error', 'Network error');
                   }
-                } catch (error) {
-                  Alert.alert('Error', 'Network error');
                 }
-              }}
+              }
             ]
           );
         }}
       >
-        <Text style={{color: '#fff', fontSize: 16, fontWeight: 'bold', marginRight: 8}}>🗑️ Remove All Accounts</Text>
-        <Text style={{color: '#FCA5A5', fontSize: 12}}>(Except Admin)</Text>
+        <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginRight: 8 }}>🗑️ Remove All Accounts</Text>
+        <Text style={{ color: '#FCA5A5', fontSize: 12 }}>(Except Admin)</Text>
       </TouchableOpacity>
 
       {/* Stats Cards */}
       <View style={styles.adminStatsRow}>
-        <View style={[styles.adminStatCard, {backgroundColor: '#8B5CF6'}]}>
+        <View style={[styles.adminStatCard, { backgroundColor: '#8B5CF6' }]}>
           <Text style={styles.adminStatIcon}>👥</Text>
           <Text style={styles.adminStatValue}>{adminStats.total_users || 0}</Text>
           <Text style={styles.adminStatLabel}>Total Users</Text>
         </View>
-        <View style={[styles.adminStatCard, {backgroundColor: '#14B8A6'}]}>
+        <View style={[styles.adminStatCard, { backgroundColor: '#14B8A6' }]}>
           <Text style={styles.adminStatIcon}>🟢</Text>
           <Text style={styles.adminStatValue}>{adminStats.active_users || 0}</Text>
           <Text style={styles.adminStatLabel}>Active (24h)</Text>
         </View>
-        <View style={[styles.adminStatCard, {backgroundColor: '#F59E0B'}]}>
+        <View style={[styles.adminStatCard, { backgroundColor: '#F59E0B' }]}>
           <Text style={styles.adminStatIcon}>💬</Text>
           <Text style={styles.adminStatValue}>{adminStats.message_count || 0}</Text>
           <Text style={styles.adminStatLabel}>Messages</Text>
@@ -8429,42 +8572,42 @@ export default function App() {
 
       {/* Exam Monitoring Section - See all student screens during exams */}
       <Text style={styles.adminSectionTitle}>Exam Monitoring</Text>
-      <View style={{backgroundColor: '#2A2A4E', borderRadius: 12, padding: 16, marginBottom: 16}}>
-        <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12}}>
-          <Text style={{color: '#fff', fontSize: 16, fontWeight: 'bold'}}>Users Taking Exam</Text>
-          <View style={{backgroundColor: '#EF4444', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12}}>
-            <Text style={{color: '#fff', fontSize: 12, fontWeight: 'bold'}}>LIVE</Text>
+      <View style={{ backgroundColor: '#2A2A4E', borderRadius: 12, padding: 16, marginBottom: 16 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold' }}>Users Taking Exam</Text>
+          <View style={{ backgroundColor: '#EF4444', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+            <Text style={{ color: '#fff', fontSize: 12, fontWeight: 'bold' }}>LIVE</Text>
           </View>
         </View>
         {(!adminUsers || adminUsers.length === 0) ? (
-          <View style={{alignItems: 'center', padding: 20}}>
-            <Text style={{fontSize: 40, marginBottom: 10}}>📝</Text>
-            <Text style={{color: '#888', fontSize: 14, textAlign: 'center'}}>No students are currently taking exams.</Text>
+          <View style={{ alignItems: 'center', padding: 20 }}>
+            <Text style={{ fontSize: 40, marginBottom: 10 }}>📝</Text>
+            <Text style={{ color: '#888', fontSize: 14, textAlign: 'center' }}>No students are currently taking exams.</Text>
           </View>
         ) : (
-          <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between'}}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
             {(adminUsers || []).slice(0, 6).map((user, index) => (
-              <View key={index} style={{width: '48%', backgroundColor: '#1A1A2E', borderRadius: 8, padding: 10, marginBottom: 10}}>
-                <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
-                  <View style={{width: 30, height: 30, borderRadius: 15, backgroundColor: '#8B5CF6', justifyContent: 'center', alignItems: 'center', marginRight: 8}}>
-                    <Text style={{color: '#fff', fontWeight: 'bold'}}>{(user.name || 'U')[0].toUpperCase()}</Text>
+              <View key={index} style={{ width: '48%', backgroundColor: '#1A1A2E', borderRadius: 8, padding: 10, marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                  <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#8B5CF6', justifyContent: 'center', alignItems: 'center', marginRight: 8 }}>
+                    <Text style={{ color: '#fff', fontWeight: 'bold' }}>{(user.name || 'U')[0].toUpperCase()}</Text>
                   </View>
-                  <View style={{flex: 1}}>
-                    <Text style={{color: '#fff', fontSize: 12, fontWeight: 'bold'}} numberOfLines={1}>{user.name || 'User'}</Text>
-                    <Text style={{color: '#14B8A6', fontSize: 10}}>Taking Exam</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: '#fff', fontSize: 12, fontWeight: 'bold' }} numberOfLines={1}>{user.name || 'User'}</Text>
+                    <Text style={{ color: '#14B8A6', fontSize: 10 }}>Taking Exam</Text>
                   </View>
                 </View>
-                <View style={{backgroundColor: '#2A2A4E', height: 60, borderRadius: 6, justifyContent: 'center', alignItems: 'center'}}>
-                  <Text style={{color: '#666', fontSize: 10}}>Screen Preview</Text>
-                  <Text style={{color: '#8B5CF6', fontSize: 14}}>Q{Math.floor(Math.random() * 10) + 1}/10</Text>
+                <View style={{ backgroundColor: '#2A2A4E', height: 60, borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}>
+                  <Text style={{ color: '#666', fontSize: 10 }}>Screen Preview</Text>
+                  <Text style={{ color: '#8B5CF6', fontSize: 14 }}>Q{Math.floor(Math.random() * 10) + 1}/10</Text>
                 </View>
               </View>
             ))}
           </View>
         )}
         {(adminUsers || []).length > 6 && (
-          <TouchableOpacity style={{backgroundColor: '#8B5CF6', padding: 10, borderRadius: 8, alignItems: 'center', marginTop: 8}}>
-            <Text style={{color: '#fff', fontWeight: 'bold'}}>View All {adminUsers.length} Students</Text>
+          <TouchableOpacity style={{ backgroundColor: '#8B5CF6', padding: 10, borderRadius: 8, alignItems: 'center', marginTop: 8 }}>
+            <Text style={{ color: '#fff', fontWeight: 'bold' }}>View All {adminUsers.length} Students</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -8472,10 +8615,10 @@ export default function App() {
       {/* User Chats Section - Each user separately with call options */}
       <Text style={styles.adminSectionTitle}>User Chats</Text>
       {(!adminUsers || adminUsers.length === 0) ? (
-        <View style={[styles.adminUserCard, {alignItems: 'center', padding: 30}]}>
-          <Text style={{fontSize: 40, marginBottom: 10}}>👥</Text>
-          <Text style={{color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 5}}>No Users Yet</Text>
-          <Text style={{color: '#888', fontSize: 14, textAlign: 'center'}}>When students register and use the app, they will appear here.</Text>
+        <View style={[styles.adminUserCard, { alignItems: 'center', padding: 30 }]}>
+          <Text style={{ fontSize: 40, marginBottom: 10 }}>👥</Text>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 5 }}>No Users Yet</Text>
+          <Text style={{ color: '#888', fontSize: 14, textAlign: 'center' }}>When students register and use the app, they will appear here.</Text>
         </View>
       ) : null}
       {(adminUsers || []).map((user, index) => (
@@ -8506,22 +8649,22 @@ export default function App() {
 
           {/* Call Action Buttons */}
           <View style={styles.adminCallButtons}>
-            <TouchableOpacity 
-              style={[styles.adminCallBtn, {backgroundColor: '#14B8A6'}]}
+            <TouchableOpacity
+              style={[styles.adminCallBtn, { backgroundColor: '#14B8A6' }]}
               onPress={() => initiateWebRTCCall(user, 'audio')}
             >
               <Text style={styles.adminCallBtnIcon}>📞</Text>
               <Text style={styles.adminCallBtnText}>Voice Call</Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.adminCallBtn, {backgroundColor: '#8B5CF6'}]}
+            <TouchableOpacity
+              style={[styles.adminCallBtn, { backgroundColor: '#8B5CF6' }]}
               onPress={() => initiateWebRTCCall(user, 'video')}
             >
               <Text style={styles.adminCallBtnIcon}>📹</Text>
               <Text style={styles.adminCallBtnText}>Video Call</Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.adminCallBtn, {backgroundColor: '#EC4899'}]}
+            <TouchableOpacity
+              style={[styles.adminCallBtn, { backgroundColor: '#EC4899' }]}
               onPress={() => initiateGeminiCall(user)}
             >
               <Text style={styles.adminCallBtnIcon}>🤖</Text>
@@ -8530,24 +8673,24 @@ export default function App() {
           </View>
 
           {/* Exam Control Actions with Active/Inactive Status */}
-          <View style={{marginTop: 10, marginBottom: 5}}>
-            <Text style={{color: '#888', fontSize: 12, marginBottom: 8}}>Exam Controls:</Text>
+          <View style={{ marginTop: 10, marginBottom: 5 }}>
+            <Text style={{ color: '#888', fontSize: 12, marginBottom: 8 }}>Exam Controls:</Text>
           </View>
           <View style={styles.adminUserActions}>
-            <TouchableOpacity 
-              style={[styles.adminSmallBtn, {backgroundColor: user.chapters_unlocked ? '#14B8A6' : '#4B5563'}]} 
+            <TouchableOpacity
+              style={[styles.adminSmallBtn, { backgroundColor: user.chapters_unlocked ? '#14B8A6' : '#4B5563' }]}
               onPress={() => {
                 adminAction(user.id, 'unlock_all');
                 Alert.alert('Unlock', user.chapters_unlocked ? 'All chapters already unlocked' : 'Unlocking all chapters for ' + user.name);
               }}
             >
               <Text style={styles.adminSmallBtnText}>🔓 Unlock</Text>
-              <Text style={{color: user.chapters_unlocked ? '#10B981' : '#9CA3AF', fontSize: 10, marginTop: 2}}>
+              <Text style={{ color: user.chapters_unlocked ? '#10B981' : '#9CA3AF', fontSize: 10, marginTop: 2 }}>
                 {user.chapters_unlocked ? 'ACTIVE' : 'INACTIVE'}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.adminSmallBtn, {backgroundColor: '#EF4444'}]} 
+            <TouchableOpacity
+              style={[styles.adminSmallBtn, { backgroundColor: '#EF4444' }]}
               onPress={() => {
                 Alert.alert(
                   'Reset Progress',
@@ -8560,62 +8703,64 @@ export default function App() {
               }}
             >
               <Text style={styles.adminSmallBtnText}>🔄 Reset</Text>
-              <Text style={{color: '#FCA5A5', fontSize: 10, marginTop: 2}}>ACTIVE</Text>
+              <Text style={{ color: '#FCA5A5', fontSize: 10, marginTop: 2 }}>ACTIVE</Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.adminSmallBtn, {backgroundColor: user.can_retake ? '#8B5CF6' : '#4B5563'}]} 
+            <TouchableOpacity
+              style={[styles.adminSmallBtn, { backgroundColor: user.can_retake ? '#8B5CF6' : '#4B5563' }]}
               onPress={() => {
                 adminAction(user.id, 'allow_retake');
                 Alert.alert('Retake', 'Allowing ' + user.name + ' to retake exams');
               }}
             >
               <Text style={styles.adminSmallBtnText}>🔁 Retake</Text>
-              <Text style={{color: user.can_retake ? '#A78BFA' : '#9CA3AF', fontSize: 10, marginTop: 2}}>
+              <Text style={{ color: user.can_retake ? '#A78BFA' : '#9CA3AF', fontSize: 10, marginTop: 2 }}>
                 {user.can_retake ? 'ACTIVE' : 'INACTIVE'}
               </Text>
             </TouchableOpacity>
           </View>
-          
+
           {/* Additional Actions */}
-          <View style={[styles.adminUserActions, {marginTop: 8}]}>
-            <TouchableOpacity 
-              style={styles.adminSmallBtn} 
+          <View style={[styles.adminUserActions, { marginTop: 8 }]}>
+            <TouchableOpacity
+              style={styles.adminSmallBtn}
               onPress={() => Alert.alert('View Chat', `Opening chat with ${user.name}...`)}
             >
               <Text style={styles.adminSmallBtnText}>💬 View Chat</Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.adminSmallBtn, {backgroundColor: '#F59E0B'}]} 
+            <TouchableOpacity
+              style={[styles.adminSmallBtn, { backgroundColor: '#F59E0B' }]}
               onPress={() => {
-                Alert.alert('Screen Share', user.is_screen_sharing ? 
-                  `${user.name} is currently sharing their screen during exam` : 
+                Alert.alert('Screen Share', user.is_screen_sharing ?
+                  `${user.name} is currently sharing their screen during exam` :
                   `${user.name} is not currently sharing screen`);
               }}
             >
               <Text style={styles.adminSmallBtnText}>🖥️ Screen</Text>
-              <Text style={{color: user.is_screen_sharing ? '#FCD34D' : '#9CA3AF', fontSize: 10, marginTop: 2}}>
+              <Text style={{ color: user.is_screen_sharing ? '#FCD34D' : '#9CA3AF', fontSize: 10, marginTop: 2 }}>
                 {user.is_screen_sharing ? 'SHARING' : 'OFF'}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.adminSmallBtn, {backgroundColor: '#DC2626'}]} 
+            <TouchableOpacity
+              style={[styles.adminSmallBtn, { backgroundColor: '#DC2626' }]}
               onPress={() => {
                 Alert.alert(
                   'Remove Account',
                   `Are you sure you want to permanently delete ${user.name}'s account? This will remove all their data and cannot be undone.`,
                   [
                     { text: 'Cancel', style: 'cancel' },
-                    { text: 'Delete', style: 'destructive', onPress: async () => {
-                      await adminAction(user.id, 'delete_account');
-                      Alert.alert('Deleted', `${user.name}'s account has been removed`);
-                      loadAdminDashboard();
-                    }}
+                    {
+                      text: 'Delete', style: 'destructive', onPress: async () => {
+                        await adminAction(user.id, 'delete_account');
+                        Alert.alert('Deleted', `${user.name}'s account has been removed`);
+                        loadAdminDashboard();
+                      }
+                    }
                   ]
                 );
               }}
             >
               <Text style={styles.adminSmallBtnText}>🗑️ Remove</Text>
-              <Text style={{color: '#FCA5A5', fontSize: 10, marginTop: 2}}>ACCOUNT</Text>
+              <Text style={{ color: '#FCA5A5', fontSize: 10, marginTop: 2 }}>ACCOUNT</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -8624,16 +8769,16 @@ export default function App() {
       {/* Recent Messages Section */}
       <Text style={styles.adminSectionTitle}>Recent Messages</Text>
       {(!adminMessages || adminMessages.length === 0) ? (
-        <View style={[styles.adminMessageCard, {alignItems: 'center', padding: 30}]}>
-          <Text style={{fontSize: 40, marginBottom: 10}}>💬</Text>
-          <Text style={{color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 5}}>No Messages Yet</Text>
-          <Text style={{color: '#888', fontSize: 14, textAlign: 'center'}}>When students send messages, they will appear here.</Text>
+        <View style={[styles.adminMessageCard, { alignItems: 'center', padding: 30 }]}>
+          <Text style={{ fontSize: 40, marginBottom: 10 }}>💬</Text>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 5 }}>No Messages Yet</Text>
+          <Text style={{ color: '#888', fontSize: 14, textAlign: 'center' }}>When students send messages, they will appear here.</Text>
         </View>
       ) : (adminMessages || []).slice(0, 10).map((msg, index) => (
         <View key={index} style={styles.adminMessageCard}>
           <View style={styles.adminMsgHeader}>
             <Text style={styles.adminMsgSender}>{msg.sender_name || 'User'}</Text>
-            <Text style={styles.adminMsgTime}>{msg.created_at ? new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : ''}</Text>
+            <Text style={styles.adminMsgTime}>{msg.created_at ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</Text>
           </View>
           <Text style={styles.adminMsgContent}>{msg.content}</Text>
         </View>
@@ -8647,7 +8792,7 @@ export default function App() {
             <Text style={styles.callingTitle}>Gemini AI Calling</Text>
             <Text style={styles.callingUser}>{callingUser.name}</Text>
             <Text style={styles.callingStatus}>{callStatus}</Text>
-            <ActivityIndicator color="#8B5CF6" size="large" style={{marginTop: 16}} />
+            <ActivityIndicator color="#8B5CF6" size="large" style={{ marginTop: 16 }} />
           </View>
         </View>
       )}
@@ -8657,7 +8802,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor="#1A1A2E" />
-      
+
       {screen === 'login' && renderLogin()}
       {screen === 'home' && renderHome()}
       {screen === 'chapter' && renderChapter()}
@@ -8697,8 +8842,8 @@ export default function App() {
               <Text style={styles.scoreBreakdown}>MCQ: {resultData.mcqScore}/50 | Pen-Paper: {resultData.penPaperScore}/50</Text>
             )}
             <Text style={styles.resultMessage}>
-              {resultData.passed ? 
-                (resultData.isFinal ? 
+              {resultData.passed ?
+                (resultData.isFinal ?
                   'Congratulations! You passed the Final Exam!\n\nBe ready for Science Curiosity - Thanks!\n\nWe will update when our new app is available. We will inform you. OK Bye!' :
                   'Congratulations! You passed!\nYou can now proceed to the next chapter.') :
                 'Keep trying! You need 80% to pass.\nReview the chapter and try again.'}
@@ -8710,298 +8855,311 @@ export default function App() {
         </View>
       </Modal>
 
-          {/* Google Sign-In Modal - Works on Android */}
-          <Modal visible={showGoogleModal} transparent animationType="fade">
-            <View style={styles.modalOverlay}>
-              <View style={styles.googleModalContent}>
-                <View style={styles.googleModalHeader}>
-                  <Text style={styles.googleModalIcon}>G</Text>
-                  <Text style={styles.googleModalTitle}>Sign in with Google</Text>
-                </View>
-                <Text style={styles.googleModalSubtitle}>Enter your Google email address</Text>
-                <View style={styles.googleInputContainer}>
-                  <Text style={styles.googleInputIcon}>✉️</Text>
-                  <TextInput
-                    style={styles.googleInput}
-                    placeholder="your.email@gmail.com"
-                    placeholderTextColor="#666"
-                    value={googleEmail}
-                    onChangeText={setGoogleEmail}
-                    autoCapitalize="none"
-                    keyboardType="email-address"
-                    autoFocus={true}
-                  />
-                </View>
-                <View style={styles.googleModalButtons}>
-                  <TouchableOpacity 
-                    style={styles.googleCancelBtn} 
-                    onPress={() => setShowGoogleModal(false)}
-                  >
-                    <Text style={styles.googleCancelBtnText}>Cancel</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity 
-                    style={styles.googleContinueBtn} 
-                    onPress={processGoogleSignIn}
-                  >
-                    <Text style={styles.googleContinueBtnText}>Continue</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
+      {/* Google Sign-In Modal - Works on Android */}
+      <Modal visible={showGoogleModal} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.googleModalContent}>
+            <View style={styles.googleModalHeader}>
+              <Text style={styles.googleModalIcon}>G</Text>
+              <Text style={styles.googleModalTitle}>Sign in with Google</Text>
             </View>
-          </Modal>
-
-          {/* New User Registration Modal with DOB */}
-          <Modal visible={showRegistrationModal} transparent animationType="slide">
-            <View style={styles.modalOverlay}>
-              <View style={styles.registrationModalContent}>
-                <Text style={styles.registrationTitle}>Complete Your Profile</Text>
-                <Text style={styles.registrationSubtitle}>Please provide your details to continue</Text>
-            
-                <View style={styles.registrationInputContainer}>
-                  <Text style={styles.registrationInputLabel}>First Name *</Text>
-                  <TextInput
-                    style={styles.registrationInput}
-                    placeholder="Enter your first name"
-                    placeholderTextColor="#666"
-                    value={newUserFirstName}
-                    onChangeText={setNewUserFirstName}
-                  />
-                </View>
-            
-                <View style={styles.registrationInputContainer}>
-                  <Text style={styles.registrationInputLabel}>Surname *</Text>
-                  <TextInput
-                    style={styles.registrationInput}
-                    placeholder="Enter your surname"
-                    placeholderTextColor="#666"
-                    value={newUserSurname}
-                    onChangeText={setNewUserSurname}
-                  />
-                </View>
-            
-                <View style={styles.registrationInputContainer}>
-                  <Text style={styles.registrationInputLabel}>Date of Birth *</Text>
-                  <TextInput
-                    style={[styles.registrationInput, dobError ? {borderColor: '#EF4444'} : {}]}
-                    placeholder="DD / MM / YYYY"
-                    placeholderTextColor="#666"
-                    value={newUserDOB}
-                    onChangeText={formatDOBInput}
-                    keyboardType="numeric"
-                    maxLength={10}
-                  />
-                  {dobError ? <Text style={{color: '#EF4444', fontSize: 12, marginTop: 4}}>{dobError}</Text> : null}
-                  <Text style={{color: '#888', fontSize: 11, marginTop: 4}}>We'll wish you on your birthday!</Text>
-                </View>
-            
-                <TouchableOpacity 
-                  style={styles.registrationSubmitBtn}
-                  onPress={completeRegistration}
-                >
-                  <Text style={styles.registrationSubmitBtnText}>Save & Continue</Text>
-                </TouchableOpacity>
-              </View>
+            <Text style={styles.googleModalSubtitle}>Enter your Google email address</Text>
+            <View style={styles.googleInputContainer}>
+              <Text style={styles.googleInputIcon}>✉️</Text>
+              <TextInput
+                style={styles.googleInput}
+                placeholder="your.email@gmail.com"
+                placeholderTextColor="#666"
+                value={googleEmail}
+                onChangeText={setGoogleEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+                autoFocus={true}
+              />
             </View>
-          </Modal>
+            <View style={styles.googleModalButtons}>
+              <TouchableOpacity
+                style={styles.googleCancelBtn}
+                onPress={() => setShowGoogleModal(false)}
+              >
+                <Text style={styles.googleCancelBtnText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.googleContinueBtn}
+                onPress={processGoogleSignIn}
+              >
+                <Text style={styles.googleContinueBtnText}>Continue</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
-          {/* In-App WebRTC Call WebView Modal */}
-          <Modal visible={showCallWebView} transparent={false} animationType="slide" onRequestClose={() => setShowCallWebView(false)}>
-            <SafeAreaView style={{flex: 1, backgroundColor: '#1A1A2E'}}>
-              <View style={{flexDirection: 'row', alignItems: 'center', padding: 15, backgroundColor: '#16213E', borderBottomWidth: 1, borderBottomColor: '#0F3460'}}>
-                <TouchableOpacity onPress={() => { setShowCallWebView(false); setCallWebViewUrl(''); }} style={{padding: 10}}>
-                  <Text style={{color: '#fff', fontSize: 18}}>✕</Text>
-                </TouchableOpacity>
-                <Text style={{color: '#fff', fontSize: 16, fontWeight: 'bold', marginLeft: 15, flex: 1}}>{callWebViewTitle || 'Call'}</Text>
-                <TouchableOpacity onPress={() => { setShowCallWebView(false); setCallWebViewUrl(''); Alert.alert('Call Ended', 'The call has been ended.'); }} style={{backgroundColor: '#EF4444', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 20}}>
-                  <Text style={{color: '#fff', fontWeight: 'bold'}}>End Call</Text>
-                </TouchableOpacity>
-              </View>
-              {callWebViewUrl ? (
-                <WebView
-                  source={{ uri: callWebViewUrl }}
-                  style={{flex: 1}}
-                  javaScriptEnabled={true}
-                  domStorageEnabled={true}
-                  mediaPlaybackRequiresUserAction={false}
-                  allowsInlineMediaPlayback={true}
-                  startInLoadingState={true}
-                  renderLoading={() => (
-                    <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#1A1A2E'}}>
-                      <ActivityIndicator size="large" color="#E94560" />
-                      <Text style={{color: '#fff', marginTop: 10}}>Connecting call...</Text>
-                    </View>
-                  )}
-                  onError={(e) => {
-                    console.log('WebView error:', e);
-                    Alert.alert('Connection Error', 'Failed to connect. Please check your internet connection.');
-                  }}
-                />
-              ) : null}
-            </SafeAreaView>
-          </Modal>
+      {/* New User Registration Modal with DOB */}
+      <Modal visible={showRegistrationModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.registrationModalContent}>
+            <Text style={styles.registrationTitle}>Complete Your Profile</Text>
+            <Text style={styles.registrationSubtitle}>Please provide your details to continue</Text>
 
-          {/* Colorful Festival Wish Modal */}
-          {showFestivalModal && currentFestival && (
-            <Modal visible={true} transparent animationType="fade" onRequestClose={() => setShowFestivalModal(false)}>
-              <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', alignItems: 'center'}}>
-                <View style={{
-                  backgroundColor: currentFestival.color || '#FFD700',
-                  borderRadius: 24,
-                  padding: 32,
-                  width: '85%',
-                  maxWidth: 340,
-                  alignItems: 'center',
-                  shadowColor: currentFestival.color || '#FFD700',
-                  shadowOffset: {width: 0, height: 0},
-                  shadowOpacity: 0.8,
-                  shadowRadius: 20,
-                  elevation: 20,
-                }}>
-                  <Text style={{fontSize: 80, marginBottom: 16}}>{currentFestival.emoji}</Text>
-                  <Text style={{fontSize: 28, fontWeight: 'bold', color: '#000', textAlign: 'center', marginBottom: 12, textShadowColor: 'rgba(255,255,255,0.5)', textShadowOffset: {width: 1, height: 1}, textShadowRadius: 2}}>
-                    {currentFestival.name}
-                  </Text>
-                  <View style={{backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 16, padding: 16, marginBottom: 20}}>
-                    <Text style={{fontSize: 18, color: '#000', textAlign: 'center', lineHeight: 26, fontWeight: '500'}}>
-                      {currentFestival.wish}
-                    </Text>
-                  </View>
-                  <Text style={{fontSize: 14, color: 'rgba(0,0,0,0.7)', textAlign: 'center', marginBottom: 20}}>
-                    - GANITA PRAKASH Team
-                  </Text>
-                  <TouchableOpacity 
-                    onPress={() => setShowFestivalModal(false)}
-                    style={{
-                      backgroundColor: '#000',
-                      paddingHorizontal: 40,
-                      paddingVertical: 14,
-                      borderRadius: 25,
-                    }}
-                  >
-                    <Text style={{color: currentFestival.color || '#FFD700', fontSize: 18, fontWeight: 'bold'}}>Thank You!</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Modal>
-          )}
+            <View style={styles.registrationInputContainer}>
+              <Text style={styles.registrationInputLabel}>First Name *</Text>
+              <TextInput
+                style={styles.registrationInput}
+                placeholder="Enter your first name"
+                placeholderTextColor="#666"
+                value={newUserFirstName}
+                onChangeText={setNewUserFirstName}
+              />
+            </View>
 
-          {/* Native In-App Call UI Modal */}
-          {showNativeCall && nativeCallData && (
-            <Modal visible={true} transparent={false} animationType="slide" onRequestClose={endNativeCall}>
-              <View style={{flex: 1, backgroundColor: '#1A1A2E'}}>
-                {/* Call Header */}
-                <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 60}}>
-                  <View style={{
-                    width: 120,
-                    height: 120,
-                    borderRadius: 60,
-                    backgroundColor: nativeCallData.callType === 'video' ? '#8B5CF6' : '#10B981',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginBottom: 24,
-                    shadowColor: nativeCallData.callType === 'video' ? '#8B5CF6' : '#10B981',
-                    shadowOffset: {width: 0, height: 0},
-                    shadowOpacity: 0.6,
-                    shadowRadius: 20,
-                    elevation: 10,
-                  }}>
-                    <Text style={{fontSize: 50}}>{nativeCallData.callType === 'video' ? '📹' : '📞'}</Text>
-                  </View>
-                  <Text style={{fontSize: 28, fontWeight: 'bold', color: '#fff', marginBottom: 8}}>
-                    {nativeCallData.callerName}
-                  </Text>
-                  <Text style={{fontSize: 16, color: '#8B5CF6', marginBottom: 16}}>
-                    GANITA PRAKASH Admin
-                  </Text>
-                  <View style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
-                    paddingHorizontal: 20,
-                    paddingVertical: 8,
-                    borderRadius: 20,
-                    borderWidth: 1,
-                    borderColor: '#10B981',
-                  }}>
-                    <Text style={{fontSize: 24, color: '#10B981', fontWeight: 'bold'}}>
-                      {formatCallDuration(callDuration)}
-                    </Text>
-                  </View>
-                  <Text style={{fontSize: 14, color: '#888', marginTop: 16}}>
-                    {nativeCallData.callType === 'video' ? 'Video Call Connected' : 'Voice Call Connected'}
-                  </Text>
-                </View>
-                
-                {/* Call Controls */}
-                <View style={{paddingBottom: 60, paddingHorizontal: 40}}>
-                  <View style={{flexDirection: 'row', justifyContent: 'space-around', marginBottom: 30}}>
-                    <TouchableOpacity style={{alignItems: 'center'}}>
-                      <View style={{width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.1)', justifyContent: 'center', alignItems: 'center'}}>
-                        <Text style={{fontSize: 24}}>🔇</Text>
-                      </View>
-                      <Text style={{color: '#888', marginTop: 8, fontSize: 12}}>Mute</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={{alignItems: 'center'}}>
-                      <View style={{width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.1)', justifyContent: 'center', alignItems: 'center'}}>
-                        <Text style={{fontSize: 24}}>🔊</Text>
-                      </View>
-                      <Text style={{color: '#888', marginTop: 8, fontSize: 12}}>Speaker</Text>
-                    </TouchableOpacity>
-                    {nativeCallData.callType === 'video' && (
-                      <TouchableOpacity style={{alignItems: 'center'}}>
-                        <View style={{width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.1)', justifyContent: 'center', alignItems: 'center'}}>
-                          <Text style={{fontSize: 24}}>🔄</Text>
-                        </View>
-                        <Text style={{color: '#888', marginTop: 8, fontSize: 12}}>Flip</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                  
-                  {/* End Call Button */}
-                  <TouchableOpacity 
-                    onPress={endNativeCall}
-                    style={{
-                      backgroundColor: '#EF4444',
-                      paddingVertical: 18,
-                      borderRadius: 30,
-                      alignItems: 'center',
-                      shadowColor: '#EF4444',
-                      shadowOffset: {width: 0, height: 4},
-                      shadowOpacity: 0.4,
-                      shadowRadius: 10,
-                      elevation: 8,
-                    }}
-                  >
-                    <Text style={{color: '#fff', fontSize: 18, fontWeight: 'bold'}}>End Call</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Modal>
-          )}
+            <View style={styles.registrationInputContainer}>
+              <Text style={styles.registrationInputLabel}>Surname *</Text>
+              <TextInput
+                style={styles.registrationInput}
+                placeholder="Enter your surname"
+                placeholderTextColor="#666"
+                value={newUserSurname}
+                onChangeText={setNewUserSurname}
+              />
+            </View>
 
-          {/* Incoming Call Modal */}
-          {incomingCall && (
-            <Modal visible={true} transparent animationType="fade">
-              <View style={styles.incomingCallOverlay}>
-                <View style={styles.incomingCallCard}>
-                  <Text style={styles.incomingCallIcon}>{incomingCall.callType === 'video' ? '📹' : '📞'}</Text>
-                  <Text style={styles.incomingCallTitle}>Incoming {incomingCall.callType === 'video' ? 'Video' : 'Voice'} Call</Text>
-                  <Text style={styles.incomingCallName}>{incomingCall.callerName}</Text>
-                  <Text style={styles.incomingCallSubtitle}>GANITA PRAKASH Admin</Text>
-                  
-                  <View style={styles.incomingCallButtons}>
-                    <TouchableOpacity style={styles.declineCallBtn} onPress={declineCall}>
-                      <Text style={styles.declineCallIcon}>✕</Text>
-                      <Text style={styles.declineCallText}>Decline</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.answerCallBtn} onPress={answerCall}>
-                      <Text style={styles.answerCallIcon}>✓</Text>
-                      <Text style={styles.answerCallText}>Answer</Text>
-                    </TouchableOpacity>
-                  </View>
+            <View style={styles.registrationInputContainer}>
+              <Text style={styles.registrationInputLabel}>Date of Birth *</Text>
+              <TextInput
+                style={[styles.registrationInput, dobError ? { borderColor: '#EF4444' } : {}]}
+                placeholder="DD / MM / YYYY"
+                placeholderTextColor="#666"
+                value={newUserDOB}
+                onChangeText={formatDOBInput}
+                keyboardType="numeric"
+                maxLength={10}
+              />
+              {dobError ? <Text style={{ color: '#EF4444', fontSize: 12, marginTop: 4 }}>{dobError}</Text> : null}
+              <Text style={{ color: '#888', fontSize: 11, marginTop: 4 }}>We'll wish you on your birthday!</Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.registrationSubmitBtn}
+              onPress={completeRegistration}
+            >
+              <Text style={styles.registrationSubmitBtnText}>Save & Continue</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* In-App WebRTC Call WebView Modal */}
+      <Modal visible={showCallWebView} transparent={false} animationType="slide" onRequestClose={() => setShowCallWebView(false)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#1A1A2E' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 15, backgroundColor: '#16213E', borderBottomWidth: 1, borderBottomColor: '#0F3460' }}>
+            <TouchableOpacity onPress={() => { setShowCallWebView(false); setCallWebViewUrl(''); }} style={{ padding: 10 }}>
+              <Text style={{ color: '#fff', fontSize: 18 }}>✕</Text>
+            </TouchableOpacity>
+            <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginLeft: 15, flex: 1 }}>{callWebViewTitle || 'Call'}</Text>
+            <TouchableOpacity onPress={() => { setShowCallWebView(false); setCallWebViewUrl(''); Alert.alert('Call Ended', 'The call has been ended.'); }} style={{ backgroundColor: '#EF4444', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 20 }}>
+              <Text style={{ color: '#fff', fontWeight: 'bold' }}>End Call</Text>
+            </TouchableOpacity>
+          </View>
+          {callWebViewUrl ? (
+            <WebView
+              source={{ uri: callWebViewUrl }}
+              style={{ flex: 1 }}
+              javaScriptEnabled={true}
+              domStorageEnabled={true}
+              mediaPlaybackRequiresUserAction={false}
+              allowsInlineMediaPlayback={true}
+              startInLoadingState={true}
+              renderLoading={() => (
+                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#1A1A2E' }}>
+                  <ActivityIndicator size="large" color="#E94560" />
+                  <Text style={{ color: '#fff', marginTop: 10 }}>Connecting call...</Text>
                 </View>
-              </View>
-            </Modal>
-          )}
+              )}
+              onError={(e) => {
+                console.log('WebView error:', e);
+                Alert.alert('Connection Error', 'Failed to connect. Please check your internet connection.');
+              }}
+            />
+          ) : null}
         </SafeAreaView>
+      </Modal>
+
+      {/* Colorful Festival Wish Modal */}
+      {showFestivalModal && currentFestival && (
+        <Modal visible={true} transparent animationType="fade" onRequestClose={() => setShowFestivalModal(false)}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', alignItems: 'center' }}>
+            <View style={{
+              backgroundColor: currentFestival.color || '#FFD700',
+              borderRadius: 24,
+              padding: 32,
+              width: '85%',
+              maxWidth: 340,
+              alignItems: 'center',
+              shadowColor: currentFestival.color || '#FFD700',
+              shadowOffset: { width: 0, height: 0 },
+              shadowOpacity: 0.8,
+              shadowRadius: 20,
+              elevation: 20,
+            }}>
+              <Text style={{ fontSize: 80, marginBottom: 16 }}>{currentFestival.emoji}</Text>
+              <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#000', textAlign: 'center', marginBottom: 12, textShadowColor: 'rgba(255,255,255,0.5)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 2 }}>
+                {currentFestival.name}
+              </Text>
+              <View style={{ backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 16, padding: 16, marginBottom: 20 }}>
+                <Text style={{ fontSize: 18, color: '#000', textAlign: 'center', lineHeight: 26, fontWeight: '500' }}>
+                  {currentFestival.wish}
+                </Text>
+              </View>
+              <Text style={{ fontSize: 14, color: 'rgba(0,0,0,0.7)', textAlign: 'center', marginBottom: 20 }}>
+                - GANITA PRAKASH Team
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowFestivalModal(false)}
+                style={{
+                  backgroundColor: '#000',
+                  paddingHorizontal: 40,
+                  paddingVertical: 14,
+                  borderRadius: 25,
+                }}
+              >
+                <Text style={{ color: currentFestival.color || '#FFD700', fontSize: 18, fontWeight: 'bold' }}>Thank You!</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+      )}
+
+      {/* Native In-App Call UI Modal */}
+      {showNativeCall && nativeCallData && (
+        <Modal visible={true} transparent={false} animationType="slide" onRequestClose={endNativeCall}>
+          <View style={{ flex: 1, backgroundColor: '#000' }}>
+            {/* Remote Video (Full Screen) */}
+            {remoteStreamURL && (
+              <RTCView
+                streamURL={remoteStreamURL}
+                style={{ width: '100%', height: '100%' }}
+                objectFit="cover"
+              />
+            )}
+
+            {/* Local Video (Floating) */}
+            {localStreamURL && (
+              <RTCView
+                streamURL={localStreamURL}
+                style={{
+                  position: 'absolute',
+                  top: 50,
+                  right: 20,
+                  width: 100,
+                  height: 150,
+                  borderRadius: 15,
+                  overflow: 'hidden',
+                  borderWidth: 2,
+                  borderColor: 'rgba(255,255,255,0.3)'
+                }}
+                objectFit="cover"
+                zOrder={1}
+              />
+            )}
+
+            {/* Call Controls Overlay */}
+            <View style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: 'rgba(0,0,0,0.6)',
+              paddingBottom: 40,
+              paddingTop: 20,
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20
+            }}>
+              <Text style={{ color: '#fff', fontSize: 18, marginBottom: 20, textAlign: 'center', fontWeight: 'bold' }}>
+                {nativeCallData.callerName || 'Connected'}
+              </Text>
+
+              <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
+
+                {/* Mute Button */}
+                <TouchableOpacity onPress={toggleMute} style={{ alignItems: 'center' }}>
+                  <View style={{
+                    width: 50, height: 50, borderRadius: 25,
+                    backgroundColor: isMuted ? '#EF4444' : 'rgba(255,255,255,0.2)',
+                    justifyContent: 'center', alignItems: 'center'
+                  }}>
+                    <Text style={{ fontSize: 20 }}>{isMuted ? '🔇' : '🎙️'}</Text>
+                  </View>
+                  <Text style={{ color: '#fff', fontSize: 12, marginTop: 5 }}>Mute</Text>
+                </TouchableOpacity>
+
+                {/* Switch Camera */}
+                <TouchableOpacity onPress={switchCamera} style={{ alignItems: 'center' }}>
+                  <View style={{
+                    width: 50, height: 50, borderRadius: 25,
+                    backgroundColor: 'rgba(255,255,255,0.2)',
+                    justifyContent: 'center', alignItems: 'center'
+                  }}>
+                    <Text style={{ fontSize: 20 }}>📷</Text>
+                  </View>
+                  <Text style={{ color: '#fff', fontSize: 12, marginTop: 5 }}>Flip</Text>
+                </TouchableOpacity>
+
+                {/* Screen Share */}
+                <TouchableOpacity onPress={toggleScreenShare} style={{ alignItems: 'center' }}>
+                  <View style={{
+                    width: 50, height: 50, borderRadius: 25,
+                    backgroundColor: isScreenSharing ? '#10B981' : 'rgba(255,255,255,0.2)',
+                    justifyContent: 'center', alignItems: 'center'
+                  }}>
+                    <Text style={{ fontSize: 20 }}>🖥️</Text>
+                  </View>
+                  <Text style={{ color: '#fff', fontSize: 12, marginTop: 5 }}>Share</Text>
+                </TouchableOpacity>
+
+                {/* End Call */}
+                <TouchableOpacity onPress={endNativeCall} style={{ alignItems: 'center' }}>
+                  <View style={{
+                    width: 60, height: 60, borderRadius: 30,
+                    backgroundColor: '#EF4444',
+                    justifyContent: 'center', alignItems: 'center',
+                    shadowColor: '#EF4444', shadowOpacity: 0.5, shadowRadius: 10
+                  }}>
+                    <Text style={{ fontSize: 24, color: '#fff' }}>☎️</Text>
+                  </View>
+                  <Text style={{ color: '#fff', fontSize: 12, marginTop: 5 }}>End</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      )}
+
+      {/* Incoming Call Modal */}
+      {incomingCall && (
+        <Modal visible={true} transparent animationType="fade">
+          <View style={styles.incomingCallOverlay}>
+            <View style={styles.incomingCallCard}>
+              <Text style={styles.incomingCallIcon}>{incomingCall.callType === 'video' ? '📹' : '📞'}</Text>
+              <Text style={styles.incomingCallTitle}>Incoming {incomingCall.callType === 'video' ? 'Video' : 'Voice'} Call</Text>
+              <Text style={styles.incomingCallName}>{incomingCall.callerName}</Text>
+              <Text style={styles.incomingCallSubtitle}>GANITA PRAKASH Admin</Text>
+
+              <View style={styles.incomingCallButtons}>
+                <TouchableOpacity style={styles.declineCallBtn} onPress={declineCall}>
+                  <Text style={styles.declineCallIcon}>✕</Text>
+                  <Text style={styles.declineCallText}>Decline</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.answerCallBtn} onPress={answerCall}>
+                  <Text style={styles.answerCallIcon}>✓</Text>
+                  <Text style={styles.answerCallText}>Answer</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      )}
+    </SafeAreaView>
   );
 }
 
@@ -9011,7 +9169,7 @@ const styles = StyleSheet.create({
   // Base - Deep Space Theme
   safeArea: { flex: 1, backgroundColor: '#05070D' },
   container: { flex: 1, backgroundColor: '#05070D', padding: 16, paddingTop: 40 },
-  
+
   // Home Header - Sci-Fi Command Bridge Style
   homeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, paddingHorizontal: 4 },
   headerLeft: { flexDirection: 'row', alignItems: 'center' },
@@ -9032,7 +9190,7 @@ const styles = StyleSheet.create({
   statIcon: { fontSize: 24, marginBottom: 4 },
   statValue: { fontSize: 22, fontWeight: 'bold', color: '#fff', textShadowColor: '#00E5FF', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
   statLabel: { fontSize: 11, color: 'rgba(0,229,255,0.7)', marginTop: 4, letterSpacing: 1, textTransform: 'uppercase' },
-  
+
   // Progress Card - Glassmorphism Panel
   progressCard: { backgroundColor: 'rgba(142,36,170,0.12)', borderRadius: 20, padding: 20, marginBottom: 24, borderWidth: 1, borderColor: 'rgba(142,36,170,0.3)', shadowColor: '#8E24AA', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6 },
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
@@ -9041,17 +9199,17 @@ const styles = StyleSheet.create({
   progressBarBg: { height: 6, backgroundColor: 'rgba(0,229,255,0.15)', borderRadius: 3, overflow: 'hidden' },
   progressBarFill: { height: '100%', backgroundColor: '#00E5FF', borderRadius: 3, shadowColor: '#00E5FF', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 6 },
   progressSubtext: { fontSize: 11, color: 'rgba(0,229,255,0.6)', marginTop: 10, letterSpacing: 0.5 },
-  
+
   // Section Title - Holographic Text
   sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#00E5FF', marginBottom: 18, marginTop: 12, letterSpacing: 2, textTransform: 'uppercase', textShadowColor: '#00E5FF', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
-  
+
   // Continue Learning Card - Cosmic Sector Card
   continueCard: { backgroundColor: 'rgba(41,121,255,0.15)', borderRadius: 20, padding: 22, marginBottom: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(41,121,255,0.4)', shadowColor: '#2979FF', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 16, elevation: 8 },
   continueChapter: { fontSize: 11, color: '#00E5FF', letterSpacing: 1, textTransform: 'uppercase' },
   continueTitle: { fontSize: 18, fontWeight: 'bold', color: '#fff', marginVertical: 6, letterSpacing: 0.5 },
   continueInfo: { fontSize: 11, color: 'rgba(0,229,255,0.7)', letterSpacing: 0.5 },
   playIcon: { fontSize: 28, color: '#00E5FF', backgroundColor: 'rgba(0,229,255,0.2)', width: 56, height: 56, borderRadius: 28, textAlign: 'center', lineHeight: 56, borderWidth: 2, borderColor: '#00E5FF', shadowColor: '#00E5FF', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.6, shadowRadius: 12 },
-  
+
   // Quick Actions Grid - Command Nodes
   quickActionsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 24 },
   quickActionCard: { width: '48%', borderRadius: 18, padding: 18, marginBottom: 14, backgroundColor: 'rgba(0,229,255,0.08)', borderWidth: 1, borderColor: 'rgba(0,229,255,0.25)', shadowColor: '#00E5FF', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 10, elevation: 4 },
@@ -9060,12 +9218,12 @@ const styles = StyleSheet.create({
   quickActionIconText: { fontSize: 18, fontWeight: 'bold', color: '#00E5FF' },
   quickActionTitle: { fontSize: 13, fontWeight: 'bold', color: '#fff', letterSpacing: 0.5 },
   quickActionSubtitle: { fontSize: 11, color: 'rgba(0,229,255,0.6)', marginTop: 4 },
-  
+
   // Bottom Actions - Holographic Buttons
   bottomActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 },
   bottomActionBtn: { backgroundColor: 'rgba(142,36,170,0.15)', paddingVertical: 14, paddingHorizontal: 20, borderRadius: 30, borderWidth: 1, borderColor: 'rgba(142,36,170,0.4)' },
   bottomActionText: { color: '#8E24AA', fontSize: 12, fontWeight: '600', letterSpacing: 1 },
-  
+
   // Chapter Card - Cosmic Sector (Planet-like)
   chapterCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(41,121,255,0.1)', borderRadius: 16, padding: 18, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(41,121,255,0.25)', shadowColor: '#2979FF', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.15, shadowRadius: 8, elevation: 3 },
   chapterLocked: { opacity: 0.5, backgroundColor: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.1)' },
@@ -9084,26 +9242,26 @@ const styles = StyleSheet.create({
   checkIcon: { fontSize: 20, color: '#00E676', fontWeight: 'bold', textShadowColor: '#00E676', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
   arrowIcon: { fontSize: 24, color: '#00E5FF' },
   scoreText: { fontSize: 10, color: 'rgba(0,229,255,0.5)', marginTop: 4, letterSpacing: 0.5 },
-  
+
   // Back Button - Holographic Navigation
   backBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(0,229,255,0.12)', borderWidth: 1, borderColor: 'rgba(0,229,255,0.4)', justifyContent: 'center', alignItems: 'center', shadowColor: '#00E5FF', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8 },
   backArrow: { fontSize: 22, color: '#00E5FF' },
   backBtnText: { color: '#00E5FF', fontSize: 14, marginLeft: 10, letterSpacing: 1 },
-  
+
   // Chapter Detail Header - Cosmic Sector Info
   chapterHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   chapterHeaderInfo: { marginLeft: 18 },
   chapterLabel: { fontSize: 10, color: '#00E5FF', letterSpacing: 2, textTransform: 'uppercase' },
   chapterHeaderTitle: { fontSize: 20, fontWeight: 'bold', color: '#fff', letterSpacing: 0.5, marginTop: 4 },
   chapterMetaInfo: { fontSize: 12, color: 'rgba(0,229,255,0.6)', marginBottom: 24, letterSpacing: 0.5 },
-  
+
   // Tabs - Holographic Segment Control
   tabsContainer: { flexDirection: 'row', backgroundColor: 'rgba(0,229,255,0.08)', borderRadius: 16, padding: 5, marginBottom: 24, borderWidth: 1, borderColor: 'rgba(0,229,255,0.2)' },
   tab: { flex: 1, paddingVertical: 14, alignItems: 'center', borderRadius: 12 },
   tabActive: { backgroundColor: 'rgba(0,229,255,0.2)', borderWidth: 1, borderColor: '#00E5FF', shadowColor: '#00E5FF', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.5, shadowRadius: 8 },
   tabText: { fontSize: 13, color: 'rgba(255,255,255,0.5)', fontWeight: '600', letterSpacing: 1 },
   tabTextActive: { color: '#00E5FF', fontWeight: 'bold', textShadowColor: '#00E5FF', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
-  
+
   // Topic Card - Universal Law Node
   topicCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: 'rgba(142,36,170,0.1)', borderRadius: 16, padding: 18, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(142,36,170,0.25)' },
   topicCardExpanded: { backgroundColor: 'rgba(0,229,255,0.12)', borderColor: '#00E5FF', borderWidth: 1, shadowColor: '#00E5FF', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12 },
@@ -9117,7 +9275,7 @@ const styles = StyleSheet.create({
   topicMeta: { fontSize: 10, color: '#00E676', letterSpacing: 0.5 },
   topicArrow: { fontSize: 24, color: '#8E24AA' },
   topicContent: { fontSize: 13, color: 'rgba(255,255,255,0.85)', lineHeight: 22 },
-  
+
   // Resources Grid - Data Module Cards
   resourcesGrid: { gap: 14 },
   resourceCard: { borderRadius: 18, padding: 22, marginBottom: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(41,121,255,0.12)', borderWidth: 1, borderColor: 'rgba(41,121,255,0.3)', shadowColor: '#2979FF', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 10 },
@@ -9125,7 +9283,7 @@ const styles = StyleSheet.create({
   resourceCardTitle: { fontSize: 15, fontWeight: 'bold', color: '#fff', flex: 1, letterSpacing: 0.3 },
   resourceCardSubtitle: { fontSize: 11, color: 'rgba(0,229,255,0.6)', position: 'absolute', bottom: 22, left: 72, letterSpacing: 0.5 },
   resourceCardAction: { fontSize: 22, color: '#00E5FF' },
-  
+
   // Exam Bar - Mission Control Panel
   examBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'rgba(255,82,82,0.12)', borderRadius: 18, padding: 18, marginTop: 24, marginBottom: 24, borderWidth: 1, borderColor: 'rgba(255,82,82,0.3)' },
   examBarTitle: { fontSize: 15, fontWeight: 'bold', color: '#fff', letterSpacing: 0.5 },
@@ -9281,8 +9439,8 @@ const styles = StyleSheet.create({
   chatMicIcon: { fontSize: 16, color: '#00E5FF' },
   chatSendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,229,255,0.2)', borderWidth: 1, borderColor: '#00E5FF', justifyContent: 'center', alignItems: 'center' },
   chatSendIcon: { fontSize: 18, color: '#00E5FF' },
-  emptyText:{ color: 'rgba(0,229,255,0.5)', textAlign: 'center', fontSize: 13, marginTop: 50, letterSpacing: 0.5 },
-  
+  emptyText: { color: 'rgba(0,229,255,0.5)', textAlign: 'center', fontSize: 13, marginTop: 50, letterSpacing: 0.5 },
+
   // Admin Dashboard styles - Command Center
   adminHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 24 },
   adminHeaderTitle: { fontSize: 18, fontWeight: 'bold', color: '#fff', marginLeft: 18, letterSpacing: 1 },
@@ -9322,13 +9480,13 @@ const styles = StyleSheet.create({
   callingTitle: { fontSize: 18, fontWeight: 'bold', color: '#fff', marginBottom: 10, letterSpacing: 1 },
   callingUser: { fontSize: 16, color: '#00E5FF', marginBottom: 10, textShadowColor: '#00E5FF', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
   callingStatus: { fontSize: 13, color: 'rgba(0,229,255,0.6)', letterSpacing: 0.5 },
-  
+
   // Admin Quick Navigation styles - Command Nodes
   adminQuickNav: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 24, paddingHorizontal: 6 },
   adminNavBtn: { flex: 1, borderRadius: 16, padding: 18, marginHorizontal: 5, alignItems: 'center', backgroundColor: 'rgba(142,36,170,0.1)', borderWidth: 1, borderColor: 'rgba(142,36,170,0.25)' },
   adminNavIcon: { fontSize: 26, marginBottom: 10 },
   adminNavText: { color: '#8E24AA', fontSize: 11, fontWeight: '600', textAlign: 'center', letterSpacing: 0.5 },
-  
+
   // Legacy admin styles - Updated
   statsRow: { flexDirection: 'row', marginBottom: 18 },
   statCard: { flex: 1, backgroundColor: 'rgba(0,229,255,0.08)', borderRadius: 14, padding: 18, marginHorizontal: 5, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(0,229,255,0.2)' },
@@ -9344,7 +9502,7 @@ const styles = StyleSheet.create({
   userActions: { flexDirection: 'row' },
   adminActionBtn: { backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 4, padding: 8, marginRight: 8 },
   adminActionText: { color: '#fff', fontSize: 12 },
-  
+
   // Google Sign-In Modal styles (NO BORDERS)
   googleModalContent: { backgroundColor: '#1A1A2E', borderRadius: 20, padding: 24, width: '85%', maxWidth: 340, alignItems: 'center' },
   googleModalHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
@@ -9359,7 +9517,7 @@ const styles = StyleSheet.create({
   googleCancelBtnText: { color: '#888', fontSize: 15, fontWeight: '600' },
   googleContinueBtn: { flex: 1, backgroundColor: '#EF4444', paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
   googleContinueBtnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
-  
+
   // New User Registration Modal styles (NO BORDERS)
   registrationModalContent: { backgroundColor: '#1A1A2E', borderRadius: 20, padding: 24, width: '90%', maxWidth: 380 },
   registrationTitle: { fontSize: 22, fontWeight: 'bold', color: '#fff', textAlign: 'center', marginBottom: 8 },
@@ -9371,11 +9529,11 @@ const styles = StyleSheet.create({
   registrationSubmitBtnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   registrationSkipBtn: { paddingVertical: 12, alignItems: 'center', marginTop: 8 },
   registrationSkipBtnText: { color: '#666', fontSize: 14 },
-  
+
   // Speaker button for AI messages
   speakerBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(139, 92, 246, 0.3)', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, marginTop: 10, alignSelf: 'flex-start' },
   speakerBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
-  
+
   // Incoming Call Modal styles
   incomingCallOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.95)', justifyContent: 'center', alignItems: 'center' },
   incomingCallCard: { backgroundColor: '#1A1A2E', borderRadius: 24, padding: 32, width: '85%', maxWidth: 340, alignItems: 'center' },

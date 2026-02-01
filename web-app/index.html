@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GANITA PRAKASH - Class VI Mathematics (NCERT Syllabus)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -45,7 +48,7 @@
             position: absolute;
             width: 100%;
             height: 100%;
-            background-image: 
+            background-image:
                 radial-gradient(2px 2px at 20px 30px, #7fff00, transparent),
                 radial-gradient(2px 2px at 90px 40px, #adff2f, transparent),
                 radial-gradient(2px 2px at 230px 80px, #7fff00, transparent),
@@ -58,7 +61,7 @@
         }
 
         .stars-layer:nth-child(2) {
-            background-image: 
+            background-image:
                 radial-gradient(2px 2px at 50px 50px, #7fff00, transparent),
                 radial-gradient(2px 2px at 150px 150px, #adff2f, transparent),
                 radial-gradient(2px 2px at 300px 100px, #00fa9a, transparent);
@@ -67,7 +70,7 @@
         }
 
         .stars-layer:nth-child(3) {
-            background-image: 
+            background-image:
                 radial-gradient(3px 3px at 80px 80px, #7fff00, transparent),
                 radial-gradient(3px 3px at 320px 120px, #32cd32, transparent);
             background-size: 500px 350px;
@@ -76,7 +79,13 @@
 
         /* Reduced motion for better performance */
         @media (prefers-reduced-motion: reduce) {
-            .stars-layer, .particle, .header::before, .logo, .chapter-card::before, .nav-tab::before {
+
+            .stars-layer,
+            .particle,
+            .header::before,
+            .logo,
+            .chapter-card::before,
+            .nav-tab::before {
                 animation: none !important;
             }
         }
@@ -100,15 +109,59 @@
             opacity: 0.6;
         }
 
-        .particle:nth-child(2) { left: 15%; top: 20%; background: #00ff7f; }
-        .particle:nth-child(3) { left: 30%; top: 40%; background: #adff2f; }
-        .particle:nth-child(4) { left: 45%; top: 60%; background: #32cd32; }
-        .particle:nth-child(5) { left: 60%; top: 30%; background: #7fff00; }
-        .particle:nth-child(6) { left: 75%; top: 70%; background: #00fa9a; }
-        .particle:nth-child(7) { left: 85%; top: 15%; background: #98fb98; }
-        .particle:nth-child(8) { left: 25%; top: 80%; background: #32cd32; }
-        .particle:nth-child(9) { left: 55%; top: 50%; background: #7fff00; }
-        .particle:nth-child(10) { left: 70%; top: 85%; background: #00ff7f; }
+        .particle:nth-child(2) {
+            left: 15%;
+            top: 20%;
+            background: #00ff7f;
+        }
+
+        .particle:nth-child(3) {
+            left: 30%;
+            top: 40%;
+            background: #adff2f;
+        }
+
+        .particle:nth-child(4) {
+            left: 45%;
+            top: 60%;
+            background: #32cd32;
+        }
+
+        .particle:nth-child(5) {
+            left: 60%;
+            top: 30%;
+            background: #7fff00;
+        }
+
+        .particle:nth-child(6) {
+            left: 75%;
+            top: 70%;
+            background: #00fa9a;
+        }
+
+        .particle:nth-child(7) {
+            left: 85%;
+            top: 15%;
+            background: #98fb98;
+        }
+
+        .particle:nth-child(8) {
+            left: 25%;
+            top: 80%;
+            background: #32cd32;
+        }
+
+        .particle:nth-child(9) {
+            left: 55%;
+            top: 50%;
+            background: #7fff00;
+        }
+
+        .particle:nth-child(10) {
+            left: 70%;
+            top: 85%;
+            background: #00ff7f;
+        }
 
         .container {
             max-width: 1400px;
@@ -124,10 +177,10 @@
             align-items: center;
             justify-content: center;
             padding: 25px 30px;
-            background: linear-gradient(135deg, 
-                rgba(255, 255, 255, 0.05) 0%, 
-                rgba(127, 255, 0, 0.06) 50%,
-                rgba(255, 255, 255, 0.05) 100%);
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.05) 0%,
+                    rgba(127, 255, 0, 0.06) 50%,
+                    rgba(255, 255, 255, 0.05) 100%);
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 28px;
             margin-bottom: 30px;
@@ -195,7 +248,8 @@
         }
 
 
-        .nav-tab:hover, .nav-tab.active {
+        .nav-tab:hover,
+        .nav-tab.active {
             background: linear-gradient(135deg, #7fff00, #32cd32, #228b22);
             color: #0a1f0a;
             box-shadow: 0 0 30px rgba(127, 255, 0, 0.6), 0 0 60px rgba(50, 205, 50, 0.4), 0 8px 25px rgba(0, 100, 0, 0.5);
@@ -212,12 +266,12 @@
         }
 
         .chapter-card {
-            background: linear-gradient(135deg, 
-                rgba(255, 255, 255, 0.02) 0%, 
-                rgba(127, 255, 0, 0.03) 25%,
-                rgba(255, 255, 255, 0.015) 50%,
-                rgba(50, 205, 50, 0.03) 75%,
-                rgba(255, 255, 255, 0.02) 100%);
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.02) 0%,
+                    rgba(127, 255, 0, 0.03) 25%,
+                    rgba(255, 255, 255, 0.015) 50%,
+                    rgba(50, 205, 50, 0.03) 75%,
+                    rgba(255, 255, 255, 0.02) 100%);
             border: 1px solid rgba(255, 255, 255, 0.12);
             padding: 25px;
             cursor: pointer;
@@ -226,7 +280,7 @@
             overflow: hidden;
             border-radius: 24px;
             /* No blur for performance */
-            box-shadow: 
+            box-shadow:
                 0 8px 32px rgba(0, 0, 0, 0.12),
                 inset 0 1px 1px rgba(255, 255, 255, 0.15),
                 inset 0 -1px 1px rgba(0, 0, 0, 0.03),
@@ -307,18 +361,18 @@
         /* Content Section - Apple Liquid Glass Ultra Transparent */
         .content-section {
             display: none;
-            background: linear-gradient(135deg, 
-                rgba(255, 255, 255, 0.02) 0%, 
-                rgba(127, 255, 0, 0.025) 25%,
-                rgba(255, 255, 255, 0.015) 50%,
-                rgba(50, 205, 50, 0.025) 75%,
-                rgba(255, 255, 255, 0.02) 100%);
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.02) 0%,
+                    rgba(127, 255, 0, 0.025) 25%,
+                    rgba(255, 255, 255, 0.015) 50%,
+                    rgba(50, 205, 50, 0.025) 75%,
+                    rgba(255, 255, 255, 0.02) 100%);
             border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 35px;
             position: relative;
             border-radius: 32px;
             /* No blur for performance */
-            box-shadow: 
+            box-shadow:
                 0 8px 32px rgba(0, 0, 0, 0.1),
                 inset 0 1px 1px rgba(255, 255, 255, 0.15),
                 inset 0 -1px 1px rgba(0, 0, 0, 0.03),
@@ -541,12 +595,12 @@
         }
 
         .modal-content {
-            background: linear-gradient(135deg, 
-                rgba(255, 255, 255, 0.03) 0%, 
-                rgba(127, 255, 0, 0.04) 25%,
-                rgba(255, 255, 255, 0.02) 50%,
-                rgba(50, 205, 50, 0.04) 75%,
-                rgba(255, 255, 255, 0.03) 100%);
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.03) 0%,
+                    rgba(127, 255, 0, 0.04) 25%,
+                    rgba(255, 255, 255, 0.02) 50%,
+                    rgba(50, 205, 50, 0.04) 75%,
+                    rgba(255, 255, 255, 0.03) 100%);
             border: 1px solid rgba(255, 255, 255, 0.15);
             padding: 50px;
             text-align: center;
@@ -555,7 +609,7 @@
             position: relative;
             border-radius: 32px;
             /* No blur for performance */
-            box-shadow: 
+            box-shadow:
                 0 24px 48px rgba(0, 0, 0, 0.25),
                 inset 0 1px 1px rgba(255, 255, 255, 0.2),
                 inset 0 -1px 1px rgba(0, 0, 0, 0.05),
@@ -862,7 +916,8 @@
             color: #00ff88;
         }
 
-        .nav-tab.admin-tab:hover, .nav-tab.admin-tab.active {
+        .nav-tab.admin-tab:hover,
+        .nav-tab.admin-tab.active {
             background: linear-gradient(135deg, #00ff88, #00cc6a);
             color: #000;
             box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
@@ -966,7 +1021,8 @@
             margin-top: 20px;
         }
 
-        th, td {
+        th,
+        td {
             padding: 15px;
             text-align: left;
             border-bottom: 1px solid rgba(0, 255, 255, 0.2);
@@ -1003,32 +1059,33 @@
             .title-section h1 {
                 font-size: 1.8em;
             }
-            
+
             .header {
                 flex-direction: column;
                 text-align: center;
             }
-            
+
             .logo {
                 margin-right: 0;
                 margin-bottom: 15px;
             }
-            
+
             .nav-tabs {
                 justify-content: center;
             }
-            
+
             .nav-tab {
                 padding: 12px 20px;
                 font-size: 0.85em;
             }
-            
+
             .chapters-grid {
                 grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
+
 <body>
     <!-- Space Background -->
     <div class="space-bg"></div>
@@ -1056,7 +1113,7 @@
             <img src="logo.png" alt="Logo" class="login-logo" style="width: 150px; height: 150px; border-radius: 20px;">
             <h2 class="login-title">GANITA PRAKASH</h2>
             <p class="login-subtitle">NCERT CLASS VI MATHEMATICS</p>
-            
+
             <!-- Login Form -->
             <div id="login-form">
                 <div class="form-group">
@@ -1070,7 +1127,8 @@
                 <button class="login-btn" onclick="handleLogin()">INITIALIZE LOGIN</button>
                 <div style="display: flex; align-items: center; margin: 20px 0;">
                     <hr style="flex: 1; border: none; border-top: 1px solid rgba(0, 255, 255, 0.3);">
-                    <span style="padding: 0 15px; color: #888; font-family: 'Orbitron', monospace; font-size: 0.8em;">OR</span>
+                    <span
+                        style="padding: 0 15px; color: #888; font-family: 'Orbitron', monospace; font-size: 0.8em;">OR</span>
                     <hr style="flex: 1; border: none; border-top: 1px solid rgba(0, 255, 255, 0.3);">
                 </div>
                 <button class="google-btn" onclick="handleGoogleLogin()">
@@ -1079,7 +1137,7 @@
                 </button>
                 <p class="switch-auth">New user? <a onclick="showRegister()">Create Account</a></p>
             </div>
-            
+
             <!-- Register Form -->
             <div id="register-form" class="hidden">
                 <div class="form-group">
@@ -1096,12 +1154,15 @@
                 </div>
                 <div class="form-group">
                     <label>DATE OF BIRTH</label>
-                    <input type="date" id="register-dob" style="background: rgba(0,0,0,0.3); border: 1px solid #7fff00; color: #fff; padding: 12px; border-radius: 8px; width: 100%;">
+                    <input type="date" id="register-dob"
+                        style="background: rgba(0,0,0,0.3); border: 1px solid #7fff00; color: #fff; padding: 12px; border-radius: 8px; width: 100%;">
                 </div>
                 <div class="form-group">
                     <label>PROFILE PHOTO (Optional)</label>
-                    <input type="file" id="register-photo" accept="image/*" onchange="previewProfilePhoto(this)" style="background: rgba(0,0,0,0.3); border: 1px solid #7fff00; color: #fff; padding: 12px; border-radius: 8px; width: 100%;">
-                    <img id="photo-preview" style="display: none; width: 80px; height: 80px; border-radius: 50%; margin-top: 10px; object-fit: cover; border: 2px solid #7fff00;">
+                    <input type="file" id="register-photo" accept="image/*" onchange="previewProfilePhoto(this)"
+                        style="background: rgba(0,0,0,0.3); border: 1px solid #7fff00; color: #fff; padding: 12px; border-radius: 8px; width: 100%;">
+                    <img id="photo-preview"
+                        style="display: none; width: 80px; height: 80px; border-radius: 50%; margin-top: 10px; object-fit: cover; border: 2px solid #7fff00;">
                 </div>
                 <button class="login-btn" onclick="handleRegister()">CREATE ACCOUNT</button>
                 <p class="switch-auth">Already have an account? <a onclick="showLogin()">Login</a></p>
@@ -1120,7 +1181,8 @@
             </div>
             <div class="header-right">
                 <div class="user-info" onclick="showProfileSection()" style="cursor: pointer;">
-                    <img id="user-profile-photo" src="" alt="" style="display: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #7fff00; margin-right: 10px;">
+                    <img id="user-profile-photo" src="" alt=""
+                        style="display: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #7fff00; margin-right: 10px;">
                     <div>
                         <div class="user-name" id="display-name">Student</div>
                         <div class="user-role" id="display-role">LEARNER</div>
@@ -1145,6 +1207,148 @@
         <!-- Chapters Section -->
         <div id="chapters-section" class="content-section active">
             <div id="chapters-grid" class="chapters-grid">
+            </div>
+        </div>
+
+        <!-- Firebase SDKs -->
+        <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+
+        <!-- Toast Notifications -->
+        <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+        <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+        <style>
+            /* WebRTC Video Styles */
+            #video-container {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                width: 300px;
+                z-index: 10000;
+                display: none;
+                background: rgba(0, 0, 0, 0.8);
+                border-radius: 15px;
+                padding: 10px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            #remote-video {
+                width: 100%;
+                height: 225px;
+                background: #000;
+                border-radius: 10px;
+                object-fit: cover;
+            }
+
+            #local-video {
+                position: absolute;
+                bottom: 80px;
+                right: 20px;
+                width: 80px;
+                height: 60px;
+                background: #333;
+                border-radius: 5px;
+                border: 2px solid #fff;
+                object-fit: cover;
+                z-index: 2;
+            }
+
+            .call-controls {
+                display: flex;
+                justify-content: center;
+                gap: 15px;
+                margin-top: 10px;
+            }
+
+            .control-btn {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                border: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                transition: transform 0.2s;
+            }
+
+            .control-btn:hover {
+                transform: scale(1.1);
+            }
+
+            .btn-mute {
+                background: #f1c40f;
+            }
+
+            .btn-video {
+                background: #3498db;
+            }
+
+            .btn-end {
+                background: #e74c3c;
+            }
+
+            .btn-screen {
+                background: #9b59b6;
+            }
+
+            /* Incoming Call Popup */
+            #incoming-call-modal {
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #2c3e50, #000);
+                padding: 20px;
+                border-radius: 50px;
+                z-index: 10001;
+                display: none;
+                align-items: center;
+                gap: 20px;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+                border: 2px solid #2ecc71;
+                animation: pulse 1.5s infinite;
+            }
+
+            @keyframes pulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4);
+                }
+
+                70% {
+                    box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+                }
+
+                100% {
+                    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+                }
+            }
+        </style>
+        <!-- Audio Elements -->
+        <audio id="ringtone" loop src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+        <!-- WebRTC UI -->
+        <div id="incoming-call-modal">
+            <div style="font-weight: bold; color: white;">📞 Incoming Call...</div>
+            <button onclick="acceptCall()"
+                style="background: #2ecc71; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">Accept</button>
+            <button onclick="rejectCall()"
+                style="background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">Decline</button>
+        </div>
+
+        <div id="video-container">
+            <video id="remote-video" autoplay playsinline></video>
+            <video id="local-video" autoplay playsinline muted></video>
+            <div class="call-controls">
+                <button class="control-btn btn-mute" onclick="toggleAudio()">🎤</button>
+                <button class="control-btn btn-video" onclick="toggleVideo()">📷</button>
+                <button class="control-btn btn-screen" onclick="shareScreen()">🖥️</button>
+                <button class="control-btn btn-end" onclick="endCall()">❌</button>
             </div>
         </div>
 
@@ -1195,11 +1399,13 @@
                 <div id="ai-messages" class="chat-messages">
                     <div class="chat-message ai">
                         <strong style="color: #00ffff;">AI Assistant:</strong>
-                        <p>Welcome to the AI Mathematics Assistant! Ask me any question about Class 6 Mathematics and I'll help you understand the concepts.</p>
+                        <p>Welcome to the AI Mathematics Assistant! Ask me any question about Class 6 Mathematics and
+                            I'll help you understand the concepts.</p>
                     </div>
                 </div>
                 <div class="chat-input-container">
-                    <input type="text" id="ai-input" class="chat-input" placeholder="Ask a mathematics question..." onkeypress="if(event.key==='Enter')askAI()">
+                    <input type="text" id="ai-input" class="chat-input" placeholder="Ask a mathematics question..."
+                        onkeypress="if(event.key==='Enter')askAI()">
                     <button class="btn btn-primary" onclick="askAI()">ASK</button>
                 </div>
             </div>
@@ -1208,29 +1414,42 @@
         <!-- Chat Section - WhatsApp Style for Users -->
         <div id="chat-section" class="content-section">
             <h2 class="section-title">CONNECT WITH MASTER</h2>
-            <div style="height: 500px; background: rgba(0,0,0,0.3); border-radius: 15px; overflow: hidden; border: 2px solid rgba(0,255,255,0.3); display: flex; flex-direction: column;">
+            <div
+                style="height: 500px; background: rgba(0,0,0,0.3); border-radius: 15px; overflow: hidden; border: 2px solid rgba(0,255,255,0.3); display: flex; flex-direction: column;">
                 <!-- Chat Header -->
-                <div style="padding: 15px; background: linear-gradient(135deg, #E94560, #FF6B6B); display: flex; justify-content: space-between; align-items: center;">
+                <div
+                    style="padding: 15px; background: linear-gradient(135deg, #E94560, #FF6B6B); display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #00ffff, #00ff88); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000;">M</div>
+                        <div
+                            style="width: 40px; height: 40px; background: linear-gradient(135deg, #00ffff, #00ff88); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000;">
+                            M</div>
                         <div>
-                            <div style="color: #fff; font-family: 'Orbitron', monospace; font-size: 16px;">KRWUTARTH</div>
+                            <div style="color: #fff; font-family: 'Orbitron', monospace; font-size: 16px;">KRWUTARTH
+                            </div>
                             <div style="color: rgba(255,255,255,0.7); font-size: 12px;">Online</div>
                         </div>
                     </div>
                     <div style="display: flex; gap: 10px;">
-                        <button onclick="userVoiceCall()" style="padding: 8px 15px; background: linear-gradient(135deg, #00ff00, #008800); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">AUDIO</button>
-                        <button onclick="userVideoCall()" style="padding: 8px 15px; background: linear-gradient(135deg, #ff6600, #cc3300); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">VIDEO</button>
+                        <button onclick="userVoiceCall()"
+                            style="padding: 8px 15px; background: linear-gradient(135deg, #00ff00, #008800); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">AUDIO</button>
+                        <button onclick="userVideoCall()"
+                            style="padding: 8px 15px; background: linear-gradient(135deg, #ff6600, #cc3300); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">VIDEO</button>
                     </div>
                 </div>
                 <!-- Messages Area - WhatsApp Style -->
-                <div id="user-chat-messages" style="flex: 1; overflow-y: auto; padding: 15px; background: linear-gradient(180deg, rgba(26,26,46,0.8), rgba(22,33,62,0.8));">
-                    <div style="text-align: center; color: #888; padding: 50px;">Send a message to connect with your teacher</div>
+                <div id="user-chat-messages"
+                    style="flex: 1; overflow-y: auto; padding: 15px; background: linear-gradient(180deg, rgba(26,26,46,0.8), rgba(22,33,62,0.8));">
+                    <div style="text-align: center; color: #888; padding: 50px;">Send a message to connect with your
+                        teacher</div>
                 </div>
                 <!-- Input Area -->
-                <div style="padding: 15px; background: rgba(0,0,0,0.5); border-top: 1px solid rgba(0,255,255,0.3); display: flex; gap: 10px;">
-                    <input type="text" id="chat-input" placeholder="Type a message..." style="flex: 1; padding: 12px 15px; background: rgba(0,255,255,0.1); border: 2px solid rgba(0,255,255,0.3); border-radius: 25px; color: #fff; outline: none;" onkeypress="if(event.key==='Enter')sendUserChatMessage()">
-                    <button onclick="sendUserChatMessage()" style="padding: 12px 25px; background: linear-gradient(135deg, #E94560, #FF6B6B); border: none; border-radius: 25px; color: #fff; cursor: pointer; font-family: 'Orbitron', monospace;">SEND</button>
+                <div
+                    style="padding: 15px; background: rgba(0,0,0,0.5); border-top: 1px solid rgba(0,255,255,0.3); display: flex; gap: 10px;">
+                    <input type="text" id="chat-input" placeholder="Type a message..."
+                        style="flex: 1; padding: 12px 15px; background: rgba(0,255,255,0.1); border: 2px solid rgba(0,255,255,0.3); border-radius: 25px; color: #fff; outline: none;"
+                        onkeypress="if(event.key==='Enter')sendUserChatMessage()">
+                    <button onclick="sendUserChatMessage()"
+                        style="padding: 12px 25px; background: linear-gradient(135deg, #E94560, #FF6B6B); border: none; border-radius: 25px; color: #fff; cursor: pointer; font-family: 'Orbitron', monospace;">SEND</button>
                 </div>
             </div>
         </div>
@@ -1246,13 +1465,17 @@
             <div id="admin-stats" class="admin-stats">
             </div>
             <!-- Screen Sharing Monitor Section -->
-            <div style="background: linear-gradient(135deg, rgba(0,0,0,0.5), rgba(26,26,46,0.5)); border: 2px solid rgba(0,255,136,0.3); border-radius: 15px; padding: 20px; margin: 20px 0;">
-                <h3 style="color: #00ff88; margin: 0 0 15px 0; font-family: 'Orbitron', monospace; display: flex; align-items: center; gap: 10px;">
-                    <span style="width: 12px; height: 12px; background: #00ff88; border-radius: 50%; animation: pulse 1.5s infinite;"></span>
+            <div
+                style="background: linear-gradient(135deg, rgba(0,0,0,0.5), rgba(26,26,46,0.5)); border: 2px solid rgba(0,255,136,0.3); border-radius: 15px; padding: 20px; margin: 20px 0;">
+                <h3
+                    style="color: #00ff88; margin: 0 0 15px 0; font-family: 'Orbitron', monospace; display: flex; align-items: center; gap: 10px;">
+                    <span
+                        style="width: 12px; height: 12px; background: #00ff88; border-radius: 50%; animation: pulse 1.5s infinite;"></span>
                     Screen Sharing Monitor
                 </h3>
                 <div id="screen-share-monitor">
-                    <div style="text-align: center; color: #888; padding: 30px;">No students currently taking exams. When students start exams with screen sharing enabled, they will appear here.</div>
+                    <div style="text-align: center; color: #888; padding: 30px;">No students currently taking exams.
+                        When students start exams with screen sharing enabled, they will appear here.</div>
                 </div>
             </div>
             <h3 style="color: #00ffff; margin: 20px 0; font-family: 'Orbitron', monospace;">REGISTERED USERS</h3>
@@ -1273,31 +1496,45 @@
             <div id="login-notifications">
             </div>
             <h3 style="color: #00ffff; margin: 20px 0; font-family: 'Orbitron', monospace;">CHAT WITH STUDENTS</h3>
-            <div style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; height: 500px; background: rgba(0,0,0,0.3); border-radius: 15px; overflow: hidden; border: 2px solid rgba(0,255,255,0.3);">
+            <div
+                style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; height: 500px; background: rgba(0,0,0,0.3); border-radius: 15px; overflow: hidden; border: 2px solid rgba(0,255,255,0.3);">
                 <!-- User List (Left Panel) -->
-                <div style="background: rgba(0,0,0,0.5); border-right: 1px solid rgba(0,255,255,0.3); overflow-y: auto;">
-                    <div style="padding: 15px; background: linear-gradient(135deg, #E94560, #FF6B6B); color: #fff; font-family: 'Orbitron', monospace; font-size: 14px;">STUDENTS</div>
+                <div
+                    style="background: rgba(0,0,0,0.5); border-right: 1px solid rgba(0,255,255,0.3); overflow-y: auto;">
+                    <div
+                        style="padding: 15px; background: linear-gradient(135deg, #E94560, #FF6B6B); color: #fff; font-family: 'Orbitron', monospace; font-size: 14px;">
+                        STUDENTS</div>
                     <div id="chat-user-list" style="padding: 10px;"></div>
                 </div>
                 <!-- Chat Window (Right Panel) -->
                 <div style="display: flex; flex-direction: column;">
                     <!-- Chat Header -->
-                    <div id="chat-header" style="padding: 15px; background: linear-gradient(135deg, #1A1A2E, #16213E); border-bottom: 1px solid rgba(0,255,255,0.3); display: flex; justify-content: space-between; align-items: center;">
-                        <span style="color: #00ffff; font-family: 'Orbitron', monospace;">Select a student to chat</span>
+                    <div id="chat-header"
+                        style="padding: 15px; background: linear-gradient(135deg, #1A1A2E, #16213E); border-bottom: 1px solid rgba(0,255,255,0.3); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: #00ffff; font-family: 'Orbitron', monospace;">Select a student to
+                            chat</span>
                         <div style="display: flex; gap: 10px;">
-                            <button onclick="adminVoiceCall()" style="padding: 8px 15px; background: linear-gradient(135deg, #00ff00, #008800); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">AUDIO</button>
-                            <button onclick="adminVideoCall()" style="padding: 8px 15px; background: linear-gradient(135deg, #ff6600, #cc3300); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">VIDEO</button>
+                            <button onclick="adminVoiceCall()"
+                                style="padding: 8px 15px; background: linear-gradient(135deg, #00ff00, #008800); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">AUDIO</button>
+                            <button onclick="adminVideoCall()"
+                                style="padding: 8px 15px; background: linear-gradient(135deg, #ff6600, #cc3300); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">VIDEO</button>
                         </div>
                     </div>
                     <!-- Messages Area -->
-                    <div id="admin-chat-messages" style="flex: 1; overflow-y: auto; padding: 15px; background: linear-gradient(180deg, rgba(26,26,46,0.8), rgba(22,33,62,0.8));">
-                        <div style="text-align: center; color: #888; padding: 50px;">Select a student from the list to start chatting</div>
+                    <div id="admin-chat-messages"
+                        style="flex: 1; overflow-y: auto; padding: 15px; background: linear-gradient(180deg, rgba(26,26,46,0.8), rgba(22,33,62,0.8));">
+                        <div style="text-align: center; color: #888; padding: 50px;">Select a student from the list to
+                            start chatting</div>
                     </div>
                     <!-- Input Area -->
-                    <div style="padding: 15px; background: rgba(0,0,0,0.5); border-top: 1px solid rgba(0,255,255,0.3); display: flex; gap: 10px;">
+                    <div
+                        style="padding: 15px; background: rgba(0,0,0,0.5); border-top: 1px solid rgba(0,255,255,0.3); display: flex; gap: 10px;">
                         <input type="hidden" id="admin-user-select" value="">
-                        <input type="text" id="admin-message" placeholder="Type a message..." style="flex: 1; padding: 12px 15px; background: rgba(0,255,255,0.1); border: 2px solid rgba(0,255,255,0.3); border-radius: 25px; color: #fff; outline: none;" onkeypress="if(event.key==='Enter')adminSendReply()">
-                        <button onclick="adminSendReply()" style="padding: 12px 25px; background: linear-gradient(135deg, #E94560, #FF6B6B); border: none; border-radius: 25px; color: #fff; cursor: pointer; font-family: 'Orbitron', monospace;">SEND</button>
+                        <input type="text" id="admin-message" placeholder="Type a message..."
+                            style="flex: 1; padding: 12px 15px; background: rgba(0,255,255,0.1); border: 2px solid rgba(0,255,255,0.3); border-radius: 25px; color: #fff; outline: none;"
+                            onkeypress="if(event.key==='Enter')adminSendReply()">
+                        <button onclick="adminSendReply()"
+                            style="padding: 12px 25px; background: linear-gradient(135deg, #E94560, #FF6B6B); border: none; border-radius: 25px; color: #fff; cursor: pointer; font-family: 'Orbitron', monospace;">SEND</button>
                     </div>
                 </div>
             </div>
@@ -1329,4 +1566,5 @@
 
     <script src="app.js"></script>
 </body>
+
 </html>

@@ -3,8 +3,205 @@
 // Add this at the beginning of app.js
 // ============================================
 
+// Firebase Configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyDux5CRyHqN0kX1O0rIWzTA4DtjYl3RKp0",
+    authDomain: "classics-92ea0.firebaseapp.com",
+    databaseURL: "https://classics-92ea0-default-rtdb.firebaseio.com",
+    projectId: "classics-92ea0",
+    storageBucket: "classics-92ea0.firebasestorage.app",
+    messagingSenderId: "624055621679",
+    appId: "1:624055621679:web:4d5321e8bb2c2dd75f8eda"
+};
+
+// Initialize Firebase
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const database = firebase.database();
+const auth = firebase.auth();
+
+// WebRTC Configuration
+const rtcConfig = {
+    iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+    ]
+};
+
+let localStream;
+let remoteStream;
+let peerConnection;
+let currentCallId = null;
+let isScreenSharing = false;
+
+// Initialize WebRTC
+async function initializeWebRTC() {
+    try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+        document.getElementById('local-video').srcObject = localStream;
+        
+        // Listen for incoming calls
+        const userId = 'web_user'; // Simplified for demo
+        database.ref('calls/' + userId).on('value', async (snapshot) => {
+            const data = snapshot.val();
+            if (data && data.type === 'offer' && !currentCallId) {
+                currentCallId = data.from;
+                showIncomingCall(data.from);
+            }
+        });
+    } catch (e) {
+        console.error("Error accessing media devices:", e);
+    }
+}
+
+// Start a call
+async function startCall(targetUserId) {
+    document.getElementById('video-container').style.display = 'block';
+    
+    peerConnection = new RTCPeerConnection(rtcConfig);
+    
+    // Add local tracks
+    localStream.getTracks().forEach(track => {
+        peerConnection.addTrack(track, localStream);
+    });
+    
+    // Handle remote stream
+    peerConnection.ontrack = (event) => {
+        document.getElementById('remote-video').srcObject = event.streams[0];
+    };
+    
+    // ICE Candidates
+    peerConnection.onicecandidate = (event) => {
+        if (event.candidate) {
+            database.ref('calls/' + targetUserId + '/candidates').push(event.candidate.toJSON());
+        }
+    };
+    
+    // Create Offer
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+    
+    // Send Offer
+    database.ref('calls/' + targetUserId).set({
+        type: 'offer',
+        offer: offer.toJSON(),
+        from: 'web_user',
+        timestamp: Date.now()
+    });
+}
+
+// Incoming Call Logic
+function showIncomingCall(callerId) {
+    document.getElementById('incoming-call-modal').style.display = 'flex';
+    document.getElementById('ringtone').play();
+}
+
+async function acceptCall() {
+    document.getElementById('incoming-call-modal').style.display = 'none';
+    document.getElementById('ringtone').pause();
+    document.getElementById('video-container').style.display = 'block';
+    
+    peerConnection = new RTCPeerConnection(rtcConfig);
+    
+    // Add local tracks
+    if (!localStream) {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+        document.getElementById('local-video').srcObject = localStream;
+    }
+    
+    localStream.getTracks().forEach(track => {
+        peerConnection.addTrack(track, localStream);
+    });
+    
+    peerConnection.ontrack = (event) => {
+        document.getElementById('remote-video').srcObject = event.streams[0];
+    };
+    
+    peerConnection.onicecandidate = (event) => {
+        if (event.candidate) {
+            database.ref('calls/' + currentCallId + '/candidates').push(event.candidate.toJSON());
+        }
+    };
+    
+    // Get Offer
+    const snapshot = await database.ref('calls/web_user').once('value');
+    const data = snapshot.val();
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+    
+    // Create Answer
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    
+    // Send Answer
+    database.ref('calls/' + currentCallId).update({
+        type: 'answer',
+        answer: answer.toJSON(),
+        from: 'web_user'
+    });
+    
+    // Listen for remote ICE candidates
+    database.ref('calls/web_user/candidates').on('child_added', (snapshot) => {
+        const candidate = new RTCIceCandidate(snapshot.val());
+        peerConnection.addIceCandidate(candidate);
+    });
+}
+
+function rejectCall() {
+    document.getElementById('incoming-call-modal').style.display = 'none';
+    document.getElementById('ringtone').pause();
+    if (currentCallId) {
+        database.ref('calls/' + currentCallId).set(null);
+        currentCallId = null;
+    }
+}
+
+function endCall() {
+    if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+    }
+    document.getElementById('video-container').style.display = 'none';
+    if (currentCallId) {
+        database.ref('calls/' + currentCallId).set(null);
+        currentCallId = null;
+    }
+    window.location.reload(); // Simple reset
+}
+
+// Media Controls
+function toggleAudio() {
+    const audioTrack = localStream.getAudioTracks()[0];
+    audioTrack.enabled = !audioTrack.enabled;
+}
+
+function toggleVideo() {
+    const videoTrack = localStream.getVideoTracks()[0];
+    videoTrack.enabled = !videoTrack.enabled;
+}
+
+async function shareScreen() {
+    if (!isScreenSharing) {
+        try {
+            const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+            const screenTrack = screenStream.getVideoTracks()[0];
+            
+            const sender = peerConnection.getSenders().find(s => s.track.kind === 'video');
+            sender.replaceTrack(screenTrack);
+            
+            screenTrack.onended = () => {
+                const videoTrack = localStream.getVideoTracks()[0];
+                sender.replaceTrack(videoTrack);
+                isScreenSharing = false;
+            };
+            isScreenSharing = true;
+        } catch (e) {
+            console.error("Error sharing screen:", e);
+        }
+    }
+}
+
 // Claude API Key for AI Assistant - Set via environment or backend
-// Note: API calls are made through the backend, not directly from frontend
 const CLAUDE_API_KEY = '';
 
 // Indian Festival Calendar 2026

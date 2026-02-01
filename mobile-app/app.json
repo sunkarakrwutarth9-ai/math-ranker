@@ -16,25 +16,38 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.cbseai.ganitaprakash"
     },
-        "android": {
-          "adaptiveIcon": {
-            "foregroundImage": "./assets/icon.png",
-            "backgroundColor": "#1A1A2E"
-          },
-          "package": "com.cbseai.ganitaprakash",
-          "edgeToEdgeEnabled": true,
-          "googleServicesFile": "./google-services.json"
-        },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#1A1A2E"
+      },
+      "package": "com.cbseai.ganitaprakash",
+      "edgeToEdgeEnabled": true,
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "FOREGROUND_SERVICE"
+      ]
+    },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-        "plugins": [
-          "expo-web-browser",
-          "expo-asset"
-        ],
-        "assetBundlePatterns": [
-          "**/*",
-          "assets/ppts/*"
-        ]
+    "plugins": [
+      "expo-web-browser",
+      "expo-asset",
+      [
+        "react-native-webrtc",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera",
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone"
+        }
+      ],
+      "@react-native-firebase/app"
+    ],
+    "assetBundlePatterns": [
+      "**/*",
+      "assets/ppts/*"
+    ]
   }
 }
