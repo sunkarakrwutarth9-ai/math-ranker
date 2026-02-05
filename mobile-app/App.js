@@ -362,19 +362,19 @@ const SUPPORTED_LANGUAGES = [
 
 // Chapter Media (Videos and PPTs from NotebookLM)
 const chapterMedia = {
-  1: { title: "Patterns in numbers", videoUrl: "https://drive.google.com/file/d/1G-gWjUd8hrmxyV-meLn6igquy5zTqx-i/preview", videoSummary: "Learn about number patterns and sequences.", pptUrl: "https://drive.google.com/file/d/1WbHMprNLt5JMQo0vVaC7_P7sTrR9Sxcd/preview", pptTitle: "The Hidden Architecture of Patterns", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 1 - Patterns in Mathematics" },
-  2: { title: "Lines and Angles", videoUrl: "https://drive.google.com/file/d/10NfjD3znlbJbcKo50R9AD5vLNuLCOB5H/preview", videoSummary: "Understanding lines, rays, and angles.", pptUrl: "https://drive.google.com/file/d/1fCIki-yVVW33e5_yQabafq8Sn7-Ue5Eu/preview", pptTitle: "From Point to Degree", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 2 - Lines and Angles" },
-  3: { title: "Number Play", videoUrl: "https://drive.google.com/file/d/1voVejm6eO6BtXm9AMIfLCPikVwGnHU8i/preview", videoSummary: "Explore number puzzles and patterns.", pptUrl: "https://drive.google.com/file/d/1KgJx2nQdc9t-xHsBjYzt11JgFzyeGQmm/preview", pptTitle: "The Secret Life of Numbers", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 3 - Number Play" },
-  4: { title: "Data Handling", videoUrl: "https://drive.google.com/file/d/1uWy_U2NrHjx1Riv0Z2NIANPj5XkMxmYD/preview", videoSummary: "Learn to collect and present data.", pptUrl: "https://drive.google.com/file/d/1vAHyCGcFtcdjTIzvasaCvOGYMblfujGg/preview", pptTitle: "Data Structure Visualize Integrity", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 4 - Data Handling and Presentation" },
-  5: { title: "Prime Time", videoUrl: "https://drive.google.com/file/d/1CJTbvE5vTVPJiFvt-_l1cv5mHr5g7JD2/preview", videoSummary: "Discover prime numbers and factors.", pptUrl: "https://drive.google.com/file/d/1-94wWynj-KJN4uU-1DzjSGtLPKO3Y32m/preview", pptTitle: "Prime Time A Game of Numbers", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 5 - Prime Time" },
-  6: { title: "Perimeter and Area", videoUrl: "https://drive.google.com/file/d/1rAjBngeOMaEiZ_tE4OM8Okviyqhbxkpo/preview", videoSummary: "Calculate perimeter and area.", pptUrl: "https://drive.google.com/file/d/11z7anMHhrCoG2309wuKuYhMXADdKlxbj/preview", pptTitle: "The Architect's Toolkit Mastering Space", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 6 - Perimeter and Area" },
-  7: { title: "Fractions", videoUrl: "https://drive.google.com/file/d/1HLz1i1ZzddZdnpsoyv7Zhoot_P80oaYm/preview", videoSummary: "Understanding fractions.", pptUrl: "https://drive.google.com/file/d/1ll8jPIypxn1Z_ISDHHSNxoMFQ0BqBodA/preview", pptTitle: "The Language of Parts", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 7 - Fractions" },
-  8: { title: "Playing with Constructions", videoUrl: "https://drive.google.com/file/d/1YuU0Cmx4CoeL2IgM6dsjS1zBCXoNG8cQ/preview", videoSummary: "Geometric constructions.", pptUrl: "https://drive.google.com/file/d/18oH6_9fkoIS2yCZ28qBTyGSW4-TkJlL_/preview", pptTitle: "The Geometer's Quest Precision and Art", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 8 - Playing with Constructions" },
-  9: { title: "Symmetry", videoUrl: "https://drive.google.com/file/d/14X50UAcCKYxgTmTxFxXtwUI74lK1YLOh/preview", videoSummary: "Line and rotational symmetry.", pptUrl: "https://drive.google.com/file/d/1YDvhdUNJ3nmUJilCex2uqIcsQ3-I0cnT/preview", pptTitle: "The Universal Blueprint of Symmetry", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 9 - Symmetry" },
-  10: { title: "The Other Side of Zero", videoUrl: "https://drive.google.com/file/d/1FN9nkTnWCOTYF6El54AEtWtd-NKsUiBD/preview", videoSummary: "Introduction to integers.", pptUrl: "https://drive.google.com/file/d/18dQvLG_a1EOM5uz3JZKehQ-yOgtkzsJD/preview", pptTitle: "The Other Side of Zero", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 10 - The Other Side of Zero" },
+  1: { title: "Patterns in numbers", videoUrl: "https://drive.google.com/file/d/1G-gWjUd8hrmxyV-meLn6igquy5zTqx-i/preview", videoSummary: "Learn about number patterns and sequences.", pptUrl: "https://drive.google.com/file/d/1WbHMprNLt5JMQo0vVaC7_P7sTrR9Sxcd/preview", pptTitle: "The Hidden Architecture of Patterns", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 1 - Patterns in Mathematics", pdfUrl: "assets/pdfs/fegp101.pdf" },
+  2: { title: "Lines and Angles", videoUrl: "https://drive.google.com/file/d/10NfjD3znlbJbcKo50R9AD5vLNuLCOB5H/preview", videoSummary: "Understanding lines, rays, and angles.", pptUrl: "https://drive.google.com/file/d/1fCIki-yVVW33e5_yQabafq8Sn7-Ue5Eu/preview", pptTitle: "From Point to Degree", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 2 - Lines and Angles", pdfUrl: "assets/pdfs/fegp102.pdf" },
+  3: { title: "Number Play", videoUrl: "https://drive.google.com/file/d/1voVejm6eO6BtXm9AMIfLCPikVwGnHU8i/preview", videoSummary: "Explore number puzzles and patterns.", pptUrl: "https://drive.google.com/file/d/1KgJx2nQdc9t-xHsBjYzt11JgFzyeGQmm/preview", pptTitle: "The Secret Life of Numbers", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 3 - Number Play", pdfUrl: "assets/pdfs/fegp103.pdf" },
+  4: { title: "Data Handling", videoUrl: "https://drive.google.com/file/d/1uWy_U2NrHjx1Riv0Z2NIANPj5XkMxmYD/preview", videoSummary: "Learn to collect and present data.", pptUrl: "https://drive.google.com/file/d/1vAHyCGcFtcdjTIzvasaCvOGYMblfujGg/preview", pptTitle: "Data Structure Visualize Integrity", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 4 - Data Handling and Presentation", pdfUrl: "assets/pdfs/fegp104.pdf" },
+  5: { title: "Prime Time", videoUrl: "https://drive.google.com/file/d/1CJTbvE5vTVPJiFvt-_l1cv5mHr5g7JD2/preview", videoSummary: "Discover prime numbers and factors.", pptUrl: "https://drive.google.com/file/d/1-94wWynj-KJN4uU-1DzjSGtLPKO3Y32m/preview", pptTitle: "Prime Time A Game of Numbers", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 5 - Prime Time", pdfUrl: "assets/pdfs/fegp105.pdf" },
+  6: { title: "Perimeter and Area", videoUrl: "https://drive.google.com/file/d/1rAjBngeOMaEiZ_tE4OM8Okviyqhbxkpo/preview", videoSummary: "Calculate perimeter and area.", pptUrl: "https://drive.google.com/file/d/11z7anMHhrCoG2309wuKuYhMXADdKlxbj/preview", pptTitle: "The Architect's Toolkit Mastering Space", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 6 - Perimeter and Area", pdfUrl: "assets/pdfs/fegp106.pdf" },
+  7: { title: "Fractions", videoUrl: "https://drive.google.com/file/d/1HLz1i1ZzddZdnpsoyv7Zhoot_P80oaYm/preview", videoSummary: "Understanding fractions.", pptUrl: "https://drive.google.com/file/d/1ll8jPIypxn1Z_ISDHHSNxoMFQ0BqBodA/preview", pptTitle: "The Language of Parts", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 7 - Fractions", pdfUrl: "assets/pdfs/fegp107.pdf" },
+  8: { title: "Playing with Constructions", videoUrl: "https://drive.google.com/file/d/1YuU0Cmx4CoeL2IgM6dsjS1zBCXoNG8cQ/preview", videoSummary: "Geometric constructions.", pptUrl: "https://drive.google.com/file/d/18oH6_9fkoIS2yCZ28qBTyGSW4-TkJlL_/preview", pptTitle: "The Geometer's Quest Precision and Art", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 8 - Playing with Constructions", pdfUrl: "assets/pdfs/fegp108.pdf" },
+  9: { title: "Symmetry", videoUrl: "https://drive.google.com/file/d/14X50UAcCKYxgTmTxFxXtwUI74lK1YLOh/preview", videoSummary: "Line and rotational symmetry.", pptUrl: "https://drive.google.com/file/d/1YDvhdUNJ3nmUJilCex2uqIcsQ3-I0cnT/preview", pptTitle: "The Universal Blueprint of Symmetry", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 9 - Symmetry", pdfUrl: "assets/pdfs/fegp109.pdf" },
+  10: { title: "The Other Side of Zero", videoUrl: "https://drive.google.com/file/d/1FN9nkTnWCOTYF6El54AEtWtd-NKsUiBD/preview", videoSummary: "Introduction to integers.", pptUrl: "https://drive.google.com/file/d/18dQvLG_a1EOM5uz3JZKehQ-yOgtkzsJD/preview", pptTitle: "The Other Side of Zero", tbUrl: "https://drive.google.com/file/d/1fvKOqgxNrZFeqn5330REbgZoIcTgdyGi/preview", tbTitle: "Chapter 10 - The Other Side of Zero", pdfUrl: "assets/pdfs/fegp110.pdf" },
 };
 
-// PDF Viewer HTML generator using PDF.js for inbuilt viewing
+// PDF Viewer HTML generator using PDF.js for unbuilt viewing
 const generatePDFViewerHTML = (base64Data) => {
   return `
     <!DOCTYPE html>
@@ -460,7 +460,7 @@ const generatePDFViewerHTML = (base64Data) => {
   `;
 };
 
-// Video Player HTML generator for inbuilt video viewing
+// Video Player HTML generator for unbuilt video viewing
 // YouTube-style video player exactly like the screenshot
 const generateVideoPlayerHTML = (base64Data, title) => {
   return `
@@ -776,7 +776,7 @@ let globalSetPdfBase64 = null;
 let globalSetPdfTitle = null;
 let globalSetPdfUrl = null;
 
-// Helper function to open PDF files - INBUILT VIEWER
+// Helper function to open PDF files - unbuilt VIEWER
 const openPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64, setPdfTitle, setPdfUrl) => {
   try {
     // For chapters 1-10, we have PDF files
@@ -805,18 +805,18 @@ const openPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64, setPdfT
     // Show loading indicator
     Alert.alert('Loading', 'Opening PDF...', [], { cancelable: false });
 
-    // Try to load the PDF asset
+    // Try to load the PDF asset - Using textbook PDFs from assets/pdfs
     const pdfAssets = {
-      1: require('./assets/ppts/chapter1_ppt.pdf'),
-      2: require('./assets/ppts/chapter2_ppt.pdf'),
-      3: require('./assets/ppts/chapter3_ppt.pdf'),
-      4: require('./assets/ppts/chapter4_ppt.pdf'),
-      5: require('./assets/ppts/chapter5_ppt.pdf'),
-      6: require('./assets/ppts/chapter6_ppt.pdf'),
-      7: require('./assets/ppts/chapter7_ppt.pdf'),
-      8: require('./assets/ppts/chapter8_ppt.pdf'),
-      9: require('./assets/ppts/chapter9_ppt.pdf'),
-      10: require('./assets/ppts/chapter10_ppt.pdf'),
+      1: require('./assets/pdfs/fegp101.pdf'),
+      2: require('./assets/pdfs/fegp102.pdf'),
+      3: require('./assets/pdfs/fegp103.pdf'),
+      4: require('./assets/pdfs/fegp104.pdf'),
+      5: require('./assets/pdfs/fegp105.pdf'),
+      6: require('./assets/pdfs/fegp106.pdf'),
+      7: require('./assets/pdfs/fegp107.pdf'),
+      8: require('./assets/pdfs/fegp108.pdf'),
+      9: require('./assets/pdfs/fegp109.pdf'),
+      10: require('./assets/pdfs/fegp110.pdf'),
     };
 
     const asset = Asset.fromModule(pdfAssets[chapterId]);
@@ -831,12 +831,12 @@ const openPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64, setPdfT
     } catch (e) { }
     await FileSystem.copyAsync({ from: sourceUri, to: destUri });
 
-    // Read PDF as base64 for inbuilt viewer
+    // Read PDF as base64 for unbuilt viewer
     const base64 = await FileSystem.readAsStringAsync(destUri, {
       encoding: FileSystem.EncodingType.Base64,
     });
 
-    // Show inbuilt PDF viewer
+    // Show unbuilt PDF viewer
     if (setShowPdfViewer && setPdfBase64 && setPdfTitle) {
       setPdfBase64(base64);
       setPdfTitle(title || `Chapter ${chapterId} PPT`);
@@ -870,7 +870,7 @@ const videoAssets = {
   10: require('./assets/videos/chapter10_video.mp4'),
 };
 
-// Textbook PDF assets for each chapter - INBUILT PDF VIEWER
+// Textbook PDF assets for each chapter - unbuilt PDF VIEWER
 const textbookAssets = {
   1: require('./assets/textbooks/chapter1-patterns-in-mathematics.pdf'),
   2: require('./assets/textbooks/chapter2-lines-and-angles.pdf'),
@@ -889,7 +889,7 @@ let globalSetShowTextbookViewer = null;
 let globalSetTextbookBase64 = null;
 let globalSetTextbookTitle = null;
 
-// Helper function to open Textbook PDF files - INBUILT VIEWER
+// Helper function to open Textbook PDF files - unbuilt VIEWER
 const openTextbookPDF = async (chapterId, title, setShowPdfViewer, setPdfBase64, setPdfTitle) => {
   try {
     if (chapterId < 1 || chapterId > 10) {
@@ -939,7 +939,7 @@ let globalSetVideoBase64 = null;
 let globalSetVideoTitle = null;
 let globalSetVideoUrl = null;
 
-// Helper function to open Video files - INBUILT VIEWER
+// Helper function to open Video files - unbuilt VIEWER
 const openVideo = async (chapterId, title, setShowVideoPlayer, setVideoBase64, setVideoTitle, setVideoUrl) => {
   try {
     if (chapterId < 1 || chapterId > 10) {
@@ -5506,7 +5506,7 @@ export default function App() {
   const [showModelViewer, setShowModelViewer] = useState(false);
   const [showResources, setShowResources] = useState(false);
 
-  // PDF Viewer state (inbuilt)
+  // PDF Viewer state (unbuilt)
   const [showPdfViewer, setShowPdfViewer] = useState(false);
   const [pdfBase64, setPdfBase64] = useState('');
   const [pdfTitle, setPdfTitle] = useState('');
@@ -5534,7 +5534,7 @@ export default function App() {
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
 
-  // Video Player state (inbuilt)
+  // Video Player state (unbuilt)
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [currentVideoChapter, setCurrentVideoChapter] = useState(null);
   const [videoBase64, setVideoBase64] = useState('');
@@ -7337,7 +7337,7 @@ export default function App() {
         </View>
       </Modal>
 
-      {/* PDF Viewer Modal - INBUILT with PDF.js or Google Drive */}
+      {/* PDF Viewer Modal - unbuilt with PDF.js or Google Drive */}
       <Modal visible={showPdfViewer} transparent animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={[styles.modelViewerModal, { width: '100%', height: '100%', borderRadius: 0 }]}>
@@ -7379,7 +7379,7 @@ export default function App() {
         </View>
       </Modal>
 
-      {/* Video Player Modal - INBUILT with HTML5 Video or Google Drive */}
+      {/* Video Player Modal - unbuilt with HTML5 Video or Google Drive */}
       <Modal visible={showVideoPlayer} transparent animationType="slide" onShow={() => ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modelViewerModal, { width: '100%', height: '100%', borderRadius: 0 }]}>

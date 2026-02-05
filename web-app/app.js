@@ -40,7 +40,7 @@ async function initializeWebRTC() {
     try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
         document.getElementById('local-video').srcObject = localStream;
-        
+
         // Listen for incoming calls
         const userId = 'web_user'; // Simplified for demo
         database.ref('calls/' + userId).on('value', async (snapshot) => {
@@ -58,30 +58,30 @@ async function initializeWebRTC() {
 // Start a call
 async function startCall(targetUserId) {
     document.getElementById('video-container').style.display = 'block';
-    
+
     peerConnection = new RTCPeerConnection(rtcConfig);
-    
+
     // Add local tracks
     localStream.getTracks().forEach(track => {
         peerConnection.addTrack(track, localStream);
     });
-    
+
     // Handle remote stream
     peerConnection.ontrack = (event) => {
         document.getElementById('remote-video').srcObject = event.streams[0];
     };
-    
+
     // ICE Candidates
     peerConnection.onicecandidate = (event) => {
         if (event.candidate) {
             database.ref('calls/' + targetUserId + '/candidates').push(event.candidate.toJSON());
         }
     };
-    
+
     // Create Offer
     const offer = await peerConnection.createOffer();
     await peerConnection.setLocalDescription(offer);
-    
+
     // Send Offer
     database.ref('calls/' + targetUserId).set({
         type: 'offer',
@@ -101,45 +101,45 @@ async function acceptCall() {
     document.getElementById('incoming-call-modal').style.display = 'none';
     document.getElementById('ringtone').pause();
     document.getElementById('video-container').style.display = 'block';
-    
+
     peerConnection = new RTCPeerConnection(rtcConfig);
-    
+
     // Add local tracks
     if (!localStream) {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
         document.getElementById('local-video').srcObject = localStream;
     }
-    
+
     localStream.getTracks().forEach(track => {
         peerConnection.addTrack(track, localStream);
     });
-    
+
     peerConnection.ontrack = (event) => {
         document.getElementById('remote-video').srcObject = event.streams[0];
     };
-    
+
     peerConnection.onicecandidate = (event) => {
         if (event.candidate) {
             database.ref('calls/' + currentCallId + '/candidates').push(event.candidate.toJSON());
         }
     };
-    
+
     // Get Offer
     const snapshot = await database.ref('calls/web_user').once('value');
     const data = snapshot.val();
     await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
-    
+
     // Create Answer
     const answer = await peerConnection.createAnswer();
     await peerConnection.setLocalDescription(answer);
-    
+
     // Send Answer
     database.ref('calls/' + currentCallId).update({
         type: 'answer',
         answer: answer.toJSON(),
         from: 'web_user'
     });
-    
+
     // Listen for remote ICE candidates
     database.ref('calls/web_user/candidates').on('child_added', (snapshot) => {
         const candidate = new RTCIceCandidate(snapshot.val());
@@ -185,10 +185,10 @@ async function shareScreen() {
         try {
             const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
             const screenTrack = screenStream.getVideoTracks()[0];
-            
+
             const sender = peerConnection.getSenders().find(s => s.track.kind === 'video');
             sender.replaceTrack(screenTrack);
-            
+
             screenTrack.onended = () => {
                 const videoTrack = localStream.getVideoTracks()[0];
                 sender.replaceTrack(videoTrack);
@@ -264,11 +264,11 @@ function showFestivalPopup(festival) {
     const shownKey = 'festival_shown_' + festival.date;
     if (localStorage.getItem(shownKey) === 'true') return;
     localStorage.setItem(shownKey, 'true');
-    
+
     // Create colorful festival popup
     var popup = document.createElement('div');
     popup.id = 'festival-popup';
-    popup.innerHTML = 
+    popup.innerHTML =
         '<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 10001; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.5s;">' +
         '<div style="background: linear-gradient(135deg, #1a1a2e, #16213e); border: 3px solid ' + festival.color + '; border-radius: 20px; padding: 40px; max-width: 400px; text-align: center; box-shadow: 0 0 50px ' + festival.color + '40; animation: popIn 0.5s;">' +
         '<div style="font-size: 80px; margin-bottom: 20px; animation: bounce 1s infinite;">' + festival.emoji + '</div>' +
@@ -342,16 +342,16 @@ function showLanguageSelector() {
 
 // Chapter Media (Videos, PPTs, and PDFs from NotebookLM)
 const chapterMedia = {
-    1: { title: "Patterns in numbers", videoUrl: "https://drive.google.com/file/d/1G-gWjUd8hrmxyV-meLn6igquy5zTqx-i/preview", videoSummary: "Learn about number patterns and sequences.", pptUrl: "https://drive.google.com/file/d/1WbHMprNLt5JMQo0vVaC7_P7sTrR9Sxcd/preview", pptTitle: "The Hidden Architecture of Patterns", pdfUrl: "pdfs/chapter1-patterns-in-mathematics.pdf", tbTitle: "Chapter 1 - Patterns in Mathematics" },
-    2: { title: "Lines and Angles", videoUrl: "https://drive.google.com/file/d/10NfjD3znlbJbcKo50R9AD5vLNuLCOB5H/preview", videoSummary: "Understanding lines, rays, and angles.", pptUrl: "https://drive.google.com/file/d/1fCIki-yVVW33e5_yQabafq8Sn7-Ue5Eu/preview", pptTitle: "From Point to Degree", pdfUrl: "pdfs/chapter2-lines-and-angles.pdf", tbTitle: "Chapter 2 - Lines and Angles" },
-    3: { title: "Number Play", videoUrl: "https://drive.google.com/file/d/1voVejm6eO6BtXm9AMIfLCPikVwGnHU8i/preview", videoSummary: "Explore number puzzles and patterns.", pptUrl: "https://drive.google.com/file/d/1KgJx2nQdc9t-xHsBjYzt11JgFzyeGQmm/preview", pptTitle: "The Secret Life of Numbers", pdfUrl: "pdfs/chapter3-number-play.pdf", tbTitle: "Chapter 3 - Number Play" },
-    4: { title: "Data Handling", videoUrl: "https://drive.google.com/file/d/1uWy_U2NrHjx1Riv0Z2NIANPj5XkMxmYD/preview", videoSummary: "Learn to collect and present data.", pptUrl: "https://drive.google.com/file/d/1vAHyCGcFtcdjTIzvasaCvOGYMblfujGg/preview", pptTitle: "Data Structure Visualize Integrity", pdfUrl: "pdfs/chapter4-data-handling.pdf", tbTitle: "Chapter 4 - Data Handling" },
-    5: { title: "Prime Time", videoUrl: "https://drive.google.com/file/d/1CJTbvE5vTVPJiFvt-_l1cv5mHr5g7JD2/preview", videoSummary: "Discover prime numbers and factors.", pptUrl: "https://drive.google.com/file/d/1-94wWynj-KJN4uU-1DzjSGtLPKO3Y32m/preview", pptTitle: "Prime Time A Game of Numbers", pdfUrl: "pdfs/chapter5-prime-time.pdf", tbTitle: "Chapter 5 - Prime Time" },
-    6: { title: "Perimeter and Area", videoUrl: "https://drive.google.com/file/d/1rAjBngeOMaEiZ_tE4OM8Okviyqhbxkpo/preview", videoSummary: "Calculate perimeter and area.", pptUrl: "https://drive.google.com/file/d/11z7anMHhrCoG2309wuKuYhMXADdKlxbj/preview", pptTitle: "The Architect's Toolkit Mastering Space", pdfUrl: "pdfs/chapter6-perimeter-and-area.pdf", tbTitle: "Chapter 6 - Perimeter and Area" },
-    7: { title: "Fractions", videoUrl: "https://drive.google.com/file/d/1HLz1i1ZzddZdnpsoyv7Zhoot_P80oaYm/preview", videoSummary: "Understanding fractions.", pptUrl: "https://drive.google.com/file/d/1ll8jPIypxn1Z_ISDHHSNxoMFQ0BqBodA/preview", pptTitle: "The Language of Parts", pdfUrl: "pdfs/chapter7-fractions.pdf", tbTitle: "Chapter 7 - Fractions" },
-    8: { title: "Playing with Constructions", videoUrl: "https://drive.google.com/file/d/1YuU0Cmx4CoeL2IgM6dsjS1zBCXoNG8cQ/preview", videoSummary: "Geometric constructions.", pptUrl: "https://drive.google.com/file/d/18oH6_9fkoIS2yCZ28qBTyGSW4-TkJlL_/preview", pptTitle: "The Geometer's Quest Precision and Art", pdfUrl: "pdfs/chapter8-playing-with-constructions.pdf", tbTitle: "Chapter 8 - Playing with Constructions" },
-    9: { title: "Symmetry", videoUrl: "https://drive.google.com/file/d/14X50UAcCKYxgTmTxFxXtwUI74lK1YLOh/preview", videoSummary: "Line and rotational symmetry.", pptUrl: "https://drive.google.com/file/d/1YDvhdUNJ3nmUJilCex2uqIcsQ3-I0cnT/preview", pptTitle: "The Universal Blueprint of Symmetry", pdfUrl: "pdfs/chapter9-symmetry.pdf", tbTitle: "Chapter 9 - Symmetry" },
-    10: { title: "The Other Side of Zero", videoUrl: "https://drive.google.com/file/d/1FN9nkTnWCOTYF6El54AEtWtd-NKsUiBD/preview", videoSummary: "Introduction to integers.", pptUrl: "https://drive.google.com/file/d/18dQvLG_a1EOM5uz3JZKehQ-yOgtkzsJD/preview", pptTitle: "The Other Side of Zero", pdfUrl: "pdfs/chapter10-the-other-side-of-zero.pdf", tbTitle: "Chapter 10 - The Other Side of Zero" },
+    1: { title: "Patterns in numbers", videoUrl: "https://drive.google.com/file/d/1G-gWjUd8hrmxyV-meLn6igquy5zTqx-i/preview", videoSummary: "Learn about number patterns and sequences.", pptUrl: "https://drive.google.com/file/d/1WbHMprNLt5JMQo0vVaC7_P7sTrR9Sxcd/preview", pptTitle: "The Hidden Architecture of Patterns", pdfUrl: "pdfs/fegp101.pdf", tbTitle: "Chapter 1 - Patterns in Mathematics" },
+    2: { title: "Lines and Angles", videoUrl: "https://drive.google.com/file/d/10NfjD3znlbJbcKo50R9AD5vLNuLCOB5H/preview", videoSummary: "Understanding lines, rays, and angles.", pptUrl: "https://drive.google.com/file/d/1fCIki-yVVW33e5_yQabafq8Sn7-Ue5Eu/preview", pptTitle: "From Point to Degree", pdfUrl: "pdfs/fegp102.pdf", tbTitle: "Chapter 2 - Lines and Angles" },
+    3: { title: "Number Play", videoUrl: "https://drive.google.com/file/d/1voVejm6eO6BtXm9AMIfLCPikVwGnHU8i/preview", videoSummary: "Explore number puzzles and patterns.", pptUrl: "https://drive.google.com/file/d/1KgJx2nQdc9t-xHsBjYzt11JgFzyeGQmm/preview", pptTitle: "The Secret Life of Numbers", pdfUrl: "pdfs/fegp103.pdf", tbTitle: "Chapter 3 - Number Play" },
+    4: { title: "Data Handling", videoUrl: "https://drive.google.com/file/d/1uWy_U2NrHjx1Riv0Z2NIANPj5XkMxmYD/preview", videoSummary: "Learn to collect and present data.", pptUrl: "https://drive.google.com/file/d/1vAHyCGcFtcdjTIzvasaCvOGYMblfujGg/preview", pptTitle: "Data Structure Visualize Integrity", pdfUrl: "pdfs/fegp104.pdf", tbTitle: "Chapter 4 - Data Handling" },
+    5: { title: "Prime Time", videoUrl: "https://drive.google.com/file/d/1CJTbvE5vTVPJiFvt-_l1cv5mHr5g7JD2/preview", videoSummary: "Discover prime numbers and factors.", pptUrl: "https://drive.google.com/file/d/1-94wWynj-KJN4uU-1DzjSGtLPKO3Y32m/preview", pptTitle: "Prime Time A Game of Numbers", pdfUrl: "pdfs/fegp105.pdf", tbTitle: "Chapter 5 - Prime Time" },
+    6: { title: "Perimeter and Area", videoUrl: "https://drive.google.com/file/d/1rAjBngeOMaEiZ_tE4OM8Okviyqhbxkpo/preview", videoSummary: "Calculate perimeter and area.", pptUrl: "https://drive.google.com/file/d/11z7anMHhrCoG2309wuKuYhMXADdKlxbj/preview", pptTitle: "The Architect's Toolkit Mastering Space", pdfUrl: "pdfs/fegp106.pdf", tbTitle: "Chapter 6 - Perimeter and Area" },
+    7: { title: "Fractions", videoUrl: "https://drive.google.com/file/d/1HLz1i1ZzddZdnpsoyv7Zhoot_P80oaYm/preview", videoSummary: "Understanding fractions.", pptUrl: "https://drive.google.com/file/d/1ll8jPIypxn1Z_ISDHHSNxoMFQ0BqBodA/preview", pptTitle: "The Language of Parts", pdfUrl: "pdfs/fegp107.pdf", tbTitle: "Chapter 7 - Fractions" },
+    8: { title: "Playing with Constructions", videoUrl: "https://drive.google.com/file/d/1YuU0Cmx4CoeL2IgM6dsjS1zBCXoNG8cQ/preview", videoSummary: "Geometric constructions.", pptUrl: "https://drive.google.com/file/d/18oH6_9fkoIS2yCZ28qBTyGSW4-TkJlL_/preview", pptTitle: "The Geometer's Quest Precision and Art", pdfUrl: "pdfs/fegp108.pdf", tbTitle: "Chapter 8 - Playing with Constructions" },
+    9: { title: "Symmetry", videoUrl: "https://drive.google.com/file/d/14X50UAcCKYxgTmTxFxXtwUI74lK1YLOh/preview", videoSummary: "Line and rotational symmetry.", pptUrl: "https://drive.google.com/file/d/1YDvhdUNJ3nmUJilCex2uqIcsQ3-I0cnT/preview", pptTitle: "The Universal Blueprint of Symmetry", pdfUrl: "pdfs/fegp109.pdf", tbTitle: "Chapter 9 - Symmetry" },
+    10: { title: "The Other Side of Zero", videoUrl: "https://drive.google.com/file/d/1FN9nkTnWCOTYF6El54AEtWtd-NKsUiBD/preview", videoSummary: "Introduction to integers.", pptUrl: "https://drive.google.com/file/d/18dQvLG_a1EOM5uz3JZKehQ-yOgtkzsJD/preview", pptTitle: "The Other Side of Zero", pdfUrl: "pdfs/fegp110.pdf", tbTitle: "Chapter 10 - The Other Side of Zero" },
 };
 
 console.log('Additional features loaded: Holidays, Languages, Chapter Media');
@@ -4760,7 +4760,7 @@ async function startScreenSharing() {
                 audio: false
             });
             appState.isScreenSharing = true;
-            
+
             // Notify backend that screen sharing started
             var token = localStorage.getItem('authToken');
             if (token) {
@@ -4774,24 +4774,24 @@ async function startScreenSharing() {
                         exam_type: appState.currentQuiz ? 'chapter_quiz' : 'final_exam',
                         chapter_id: appState.currentChapter || null
                     })
-                }).catch(function(err) { console.log('Screen share notification error:', err); });
-                
+                }).catch(function (err) { console.log('Screen share notification error:', err); });
+
                 // Send screen share via WebRTC to admin
                 sendScreenShareToAdmin(appState.screenShareStream, token);
-                
+
                 // Start polling for force-submit commands
                 startForceSubmitPolling(token);
             }
-            
+
             // Handle when user stops sharing
-            appState.screenShareStream.getVideoTracks()[0].onended = function() {
+            appState.screenShareStream.getVideoTracks()[0].onended = function () {
                 stopScreenSharing();
                 if (appState.isMonitoring) {
                     alert('Screen sharing stopped! Your exam will be auto-submitted.');
                     autoSubmitExam();
                 }
             };
-            
+
             return true;
         }
     } catch (err) {
@@ -4810,14 +4810,14 @@ async function sendScreenShareToAdmin(stream, token) {
                 { urls: 'stun:stun1.l.google.com:19302' }
             ]
         });
-        
+
         // Add screen share track to peer connection
-        stream.getTracks().forEach(function(track) {
+        stream.getTracks().forEach(function (track) {
             studentScreenSharePC.addTrack(track, stream);
         });
-        
+
         // Handle ICE candidates
-        studentScreenSharePC.onicecandidate = function(event) {
+        studentScreenSharePC.onicecandidate = function (event) {
             if (event.candidate) {
                 fetch(API_URL + '/api/screen-share/ice-candidate', {
                     method: 'POST',
@@ -4831,14 +4831,14 @@ async function sendScreenShareToAdmin(stream, token) {
                         sdp_mid: event.candidate.sdpMid,
                         sdp_m_line_index: event.candidate.sdpMLineIndex
                     })
-                }).catch(function(e) { console.log('ICE send error:', e); });
+                }).catch(function (e) { console.log('ICE send error:', e); });
             }
         };
-        
+
         // Create offer
         var offer = await studentScreenSharePC.createOffer();
         await studentScreenSharePC.setLocalDescription(offer);
-        
+
         // Send offer to backend
         await fetch(API_URL + '/api/screen-share/offer', {
             method: 'POST',
@@ -4852,10 +4852,10 @@ async function sendScreenShareToAdmin(stream, token) {
                 chapter_id: appState.currentChapter || null
             })
         });
-        
+
         // Poll for admin's answer
         pollForScreenShareAnswer(token);
-        
+
     } catch (e) {
         console.error('Send screen share error:', e);
     }
@@ -4863,7 +4863,7 @@ async function sendScreenShareToAdmin(stream, token) {
 
 // Poll for admin's WebRTC answer
 function pollForScreenShareAnswer(token) {
-    var answerPollInterval = setInterval(async function() {
+    var answerPollInterval = setInterval(async function () {
         try {
             var response = await fetch(API_URL + '/api/screen-share/check-answer', {
                 headers: { 'Authorization': 'Bearer ' + token }
@@ -4875,7 +4875,7 @@ function pollForScreenShareAnswer(token) {
                         new RTCSessionDescription({ type: 'answer', sdp: data.sdp })
                     );
                     clearInterval(answerPollInterval);
-                    
+
                     // Poll for ICE candidates from admin
                     pollAdminICECandidates(token);
                 }
@@ -4883,7 +4883,7 @@ function pollForScreenShareAnswer(token) {
         } catch (e) {
             console.log('Poll answer error:', e);
         }
-        
+
         // Stop polling if not sharing anymore
         if (!appState.isScreenSharing) {
             clearInterval(answerPollInterval);
@@ -4893,27 +4893,27 @@ function pollForScreenShareAnswer(token) {
 
 // Poll for ICE candidates from admin
 function pollAdminICECandidates(token) {
-    var icePollInterval = setInterval(async function() {
+    var icePollInterval = setInterval(async function () {
         try {
             var response = await fetch(API_URL + '/api/screen-share/ice-candidates/1', {
                 headers: { 'Authorization': 'Bearer ' + token }
             });
             if (response.ok) {
                 var data = await response.json();
-                data.candidates.forEach(function(candidate) {
+                data.candidates.forEach(function (candidate) {
                     if (candidate.candidate && studentScreenSharePC) {
                         studentScreenSharePC.addIceCandidate(new RTCIceCandidate({
                             candidate: candidate.candidate,
                             sdpMid: candidate.sdp_mid,
                             sdpMLineIndex: candidate.sdp_m_line_index
-                        })).catch(function(e) { console.log('Add ICE error:', e); });
+                        })).catch(function (e) { console.log('Add ICE error:', e); });
                     }
                 });
             }
         } catch (e) {
             console.log('Poll ICE error:', e);
         }
-        
+
         // Stop polling if not sharing anymore
         if (!appState.isScreenSharing) {
             clearInterval(icePollInterval);
@@ -4924,8 +4924,8 @@ function pollAdminICECandidates(token) {
 // Start polling for force-submit commands from admin
 function startForceSubmitPolling(token) {
     if (forceSubmitPollInterval) clearInterval(forceSubmitPollInterval);
-    
-    forceSubmitPollInterval = setInterval(async function() {
+
+    forceSubmitPollInterval = setInterval(async function () {
         try {
             var response = await fetch(API_URL + '/api/exam/check-force-submit', {
                 headers: { 'Authorization': 'Bearer ' + token }
@@ -4936,11 +4936,11 @@ function startForceSubmitPolling(token) {
                     // Admin has force-submitted this exam
                     clearInterval(forceSubmitPollInterval);
                     forceSubmitPollInterval = null;
-                    
+
                     // Stop screen sharing and monitoring
                     appState.isMonitoring = false;
                     stopScreenSharing();
-                    
+
                     // Show cheating message
                     showCheatingMessage(data.message || 'Admin has auto-submitted your exam because you were caught cheating!');
                 }
@@ -4948,7 +4948,7 @@ function startForceSubmitPolling(token) {
         } catch (e) {
             console.log('Force submit poll error:', e);
         }
-        
+
         // Stop polling if not monitoring anymore
         if (!appState.isMonitoring) {
             clearInterval(forceSubmitPollInterval);
@@ -4962,7 +4962,7 @@ function showCheatingMessage(message) {
     // Create cheating popup
     var popup = document.createElement('div');
     popup.id = 'cheating-popup';
-    popup.innerHTML = 
+    popup.innerHTML =
         '<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,0,0,0.9); z-index: 10001; display: flex; align-items: center; justify-content: center;">' +
         '<div style="background: #1a1a2e; border: 3px solid #ff4444; border-radius: 20px; padding: 40px; max-width: 500px; text-align: center; box-shadow: 0 0 50px rgba(255,0,0,0.5);">' +
         '<div style="font-size: 80px; margin-bottom: 20px;">⚠️</div>' +
@@ -4978,23 +4978,23 @@ function showCheatingMessage(message) {
 function closeCheatingPopup() {
     var popup = document.getElementById('cheating-popup');
     if (popup) popup.remove();
-    
+
     // Reset quiz state
     appState.currentQuiz = null;
     appState.currentQuestion = 0;
     appState.score = 0;
-    
+
     // Redirect to chapters
     showSection('chapters');
 }
 
 function stopScreenSharing() {
     if (appState.screenShareStream) {
-        appState.screenShareStream.getTracks().forEach(function(track) { track.stop(); });
+        appState.screenShareStream.getTracks().forEach(function (track) { track.stop(); });
         appState.screenShareStream = null;
     }
     appState.isScreenSharing = false;
-    
+
     // Notify backend that screen sharing stopped
     var token = localStorage.getItem('authToken');
     if (token) {
@@ -5007,7 +5007,7 @@ function stopScreenSharing() {
             body: JSON.stringify({
                 reason: 'user_stopped'
             })
-        }).catch(function(err) { console.log('Screen share stop notification error:', err); });
+        }).catch(function (err) { console.log('Screen share stop notification error:', err); });
     }
 }
 
@@ -5025,7 +5025,7 @@ function autoSubmitExam() {
 }
 
 // Visibility change detection for exam monitoring
-document.addEventListener('visibilitychange', function() {
+document.addEventListener('visibilitychange', function () {
     if (document.hidden && appState.isMonitoring) {
         alert('WARNING: You switched away from the exam! Your exam will be auto-submitted.');
         autoSubmitExam();
@@ -5033,7 +5033,7 @@ document.addEventListener('visibilitychange', function() {
 });
 
 // Window blur detection for exam monitoring
-window.addEventListener('blur', function() {
+window.addEventListener('blur', function () {
     if (appState.isMonitoring) {
         console.log('Window lost focus during exam');
     }
@@ -5056,7 +5056,7 @@ function saveState() {
 // Initialize app
 async function init() {
     loadState();
-    
+
     // Check for URL parameters (for WebRTC calling from mobile app WebView)
     var urlParams = new URLSearchParams(window.location.search);
     var autoLoginToken = urlParams.get('token');
@@ -5064,13 +5064,13 @@ async function init() {
     var callType = urlParams.get('callType');
     var targetUserId = urlParams.get('targetUserId');
     var mode = urlParams.get('mode');
-    
+
     // If we have auto-login parameters from mobile app
     if (autoLoginToken && mode === 'call') {
         appState.authToken = autoLoginToken;
         appState.isLoggedIn = true;
         localStorage.setItem('authToken', autoLoginToken);
-        
+
         // Fetch user info with the token
         try {
             var response = await fetch(API_URL + '/api/auth/me', {
@@ -5087,23 +5087,23 @@ async function init() {
         } catch (e) {
             console.log('Auto-login user fetch error:', e);
         }
-        
+
         saveState();
         showMainApp();
-        
+
         // If this is a call mode, initiate the call
         if (callId && targetUserId) {
-            setTimeout(function() {
+            setTimeout(function () {
                 initiateCallFromMobile(parseInt(targetUserId), callType || 'audio', callId);
             }, 1000);
         }
         return;
     }
-    
+
     // Check if we have a valid token from previous login
     var savedToken = localStorage.getItem('authToken');
     var savedUserData = localStorage.getItem('userData');
-    
+
     if (savedToken && savedUserData && !savedToken.startsWith('admin-token-')) {
         // We have a real token from previous login, use it
         var userData = JSON.parse(savedUserData);
@@ -5143,7 +5143,7 @@ function promptStudentName() {
 function showSection(section) {
     document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-    
+
     const sectionMap = {
         'chapters': 'chapters-section',
         'progress': 'progress-section',
@@ -5155,7 +5155,7 @@ function showSection(section) {
         'chat': 'chat-section',
         'admin': 'admin-section'
     };
-    
+
     const sectionId = sectionMap[section];
     if (sectionId) {
         const sectionEl = document.getElementById(sectionId);
@@ -5163,15 +5163,15 @@ function showSection(section) {
             sectionEl.classList.add('active');
         }
     }
-    
+
     if (event && event.target) {
         event.target.classList.add('active');
     }
-    
+
     // Stop all refresh intervals when switching sections
     stopUserChatRefresh();
     stopAdminChatRefresh();
-    
+
     // Render content for each section
     if (section === 'chapters') renderChapters();
     if (section === 'progress') renderProgress();
@@ -5188,9 +5188,9 @@ function renderChapters() {
     grid.innerHTML = chapters.map((chapter, index) => {
         const isCompleted = appState.chapterProgress[chapter.id] === 'completed';
         // Admin has access to all chapters - no locking for admin
-        const isLocked = !appState.isAdmin && index > 0 && appState.chapterProgress[chapters[index-1].id] !== 'completed';
+        const isLocked = !appState.isAdmin && index > 0 && appState.chapterProgress[chapters[index - 1].id] !== 'completed';
         const score = appState.chapterScores[chapter.id];
-        
+
         return `
             <div class="chapter-card ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}" 
                  onclick="${isLocked ? '' : `openChapter(${chapter.id})`}">
@@ -5198,10 +5198,10 @@ function renderChapters() {
                 <div class="chapter-title">${chapter.title}</div>
                 <p style="color: #aaa; font-size: 0.9em;">${chapter.description}</p>
                 <div class="chapter-status">
-                    ${isCompleted ? `<span class="status-badge completed">Completed - ${score}%</span>` : 
-                      isLocked ? '<span class="status-badge locked">Locked</span>' : 
-                      appState.isAdmin ? '<span class="status-badge" style="background:#8B5CF6;">Admin Access</span>' :
-                      '<span class="status-badge in-progress">Start Learning</span>'}
+                    ${isCompleted ? `<span class="status-badge completed">Completed - ${score}%</span>` :
+                isLocked ? '<span class="status-badge locked">Locked</span>' :
+                    appState.isAdmin ? '<span class="status-badge" style="background:#8B5CF6;">Admin Access</span>' :
+                        '<span class="status-badge in-progress">Start Learning</span>'}
                 </div>
             </div>
         `;
@@ -5220,7 +5220,7 @@ function renderChapterContent() {
     const media = chapterMedia[chapter.id] || {};
     document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
     document.getElementById('chapter-content-section').classList.add('active');
-    
+
     document.getElementById('chapter-content').innerHTML = `
         <button class="btn btn-secondary" onclick="backToChapters()" style="margin-bottom: 20px;">
             ← Back to Chapters
@@ -5259,7 +5259,7 @@ function showTopicDetail(chapterId, topicIndex) {
     const chapter = chapters.find(c => c.id === chapterId);
     const topic = chapter.topics[topicIndex];
     const media = chapterMedia[chapterId] || {};
-    
+
     document.getElementById('chapter-content').innerHTML = `
         <button class="btn btn-secondary" onclick="renderChapterContent()" style="margin-bottom: 20px;">
             ← Back to Chapter ${chapter.number}
@@ -5290,7 +5290,7 @@ function showChapterVideo(chapterId) {
         alert('Video not available for this chapter.');
         return;
     }
-    
+
     const modal = document.getElementById('result-modal');
     modal.style.display = 'flex';
     modal.querySelector('.modal-content').innerHTML = `
@@ -5312,7 +5312,7 @@ function showChapterPPT(chapterId) {
         alert('PPT not available for this chapter.');
         return;
     }
-    
+
     const modal = document.getElementById('result-modal');
     modal.style.display = 'flex';
     modal.querySelector('.modal-content').innerHTML = `
@@ -5326,14 +5326,14 @@ function showChapterPPT(chapterId) {
     `;
 }
 
-// Show chapter textbook PDF in modal with inbuilt PDF viewer
+// Show chapter textbook PDF in modal with unbuilt PDF viewer
 function showChapterTextbook(chapterId) {
     const media = chapterMedia[chapterId];
     if (!media || !media.pdfUrl) {
         alert('Textbook PDF not available for this chapter.');
         return;
     }
-    
+
     const modal = document.getElementById('result-modal');
     modal.style.display = 'flex';
     modal.querySelector('.modal-content').innerHTML = `
@@ -5358,7 +5358,7 @@ function backToChapters() {
 // Start quiz with screen sharing permission request
 async function startQuiz(chapterId) {
     const chapter = chapters.find(c => c.id === chapterId);
-    
+
     // Show screen sharing permission request first
     var confirmed = confirm(
         'SCREEN SHARING PERMISSION REQUIRED\n\n' +
@@ -5372,27 +5372,27 @@ async function startQuiz(chapterId) {
         'By clicking OK, you agree to screen monitoring.\n\n' +
         'Click OK to Allow & Start Exam or Cancel to go back.'
     );
-    
+
     if (!confirmed) return;
-    
+
     // Start screen sharing
     var screenShareStarted = await startScreenSharing();
     if (!screenShareStarted) {
         alert('Screen sharing is required for the exam. Please allow screen sharing to continue.');
     }
-    
+
     // Show screen monitoring active notification
     alert('SCREEN MONITORING ACTIVE\n\nYour screen is now being monitored. Do not switch apps or minimize during the exam.');
-    
+
     appState.currentQuiz = chapter;
     appState.currentQuestion = 0;
     appState.score = 0;
     appState.answers = [];
     appState.isMonitoring = true;
-    
+
     document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
     document.getElementById('quiz-section').classList.add('active');
-    
+
     renderQuizQuestion();
 }
 
@@ -5401,7 +5401,7 @@ function renderQuizQuestion() {
     const quiz = appState.currentQuiz;
     const question = quiz.questions[appState.currentQuestion];
     const total = quiz.questions.length;
-    
+
     document.getElementById('quiz-container').innerHTML = `
         <h2 class="section-title">Chapter ${quiz.number} Quiz: ${quiz.title}</h2>
         
@@ -5445,15 +5445,15 @@ function selectOption(index) {
 function submitAnswer() {
     const quiz = appState.currentQuiz;
     const question = quiz.questions[appState.currentQuestion];
-    
+
     appState.answers.push(selectedOption);
     if (selectedOption === question.answer) {
         appState.score++;
     }
-    
+
     appState.currentQuestion++;
     selectedOption = null;
-    
+
     if (appState.currentQuestion >= quiz.questions.length) {
         showQuizResult();
     } else {
@@ -5466,34 +5466,34 @@ function showQuizResult() {
     // Stop screen sharing and monitoring
     appState.isMonitoring = false;
     stopScreenSharing();
-    
+
     const quiz = appState.currentQuiz;
     const total = quiz.questions.length;
     const percentage = Math.round((appState.score / total) * 100);
     const passed = percentage >= 80; // Pass if 80% or more correct
-    
+
     // Save progress
     if (passed) {
         appState.chapterProgress[quiz.id] = 'completed';
         appState.chapterScores[quiz.id] = percentage;
         saveState();
     }
-    
+
     const modal = document.getElementById('result-modal');
     document.getElementById('result-icon').innerHTML = passed ? '🎉' : '📚';
     document.getElementById('result-icon').className = `result-icon ${passed ? 'pass' : 'fail'}`;
     document.getElementById('result-score').textContent = `${appState.score}/${total} (${percentage}%)`;
-    
+
     if (passed) {
         document.getElementById('result-message').innerHTML = `
             <strong>Congratulations!</strong><br>
             You passed the Chapter ${quiz.number} Quiz!<br><br>
-            ${quiz.id === 10 ? 
+            ${quiz.id === 10 ?
                 '<span style="color: #4CAF50; font-size: 1.2em;">Be ready for Science Curiosity - Thanks!</span><br><br>' +
-                'You have completed all chapters! Take the Final Exam now.' : 
+                'You have completed all chapters! Take the Final Exam now.' :
                 'You can now proceed to the next chapter.'}
         `;
-        
+
         // Generate chapter certificate
         generateChapterCertificate(quiz, percentage);
     } else {
@@ -5503,7 +5503,7 @@ function showQuizResult() {
             Review the chapter and try again.
         `;
     }
-    
+
     modal.classList.add('active');
 }
 
@@ -5517,7 +5517,7 @@ function generateChapterCertificate(chapter, score) {
         date: new Date().toLocaleDateString(),
         studentName: appState.studentName
     };
-    
+
     // Check if certificate already exists
     const exists = appState.certificates.find(c => c.type === 'chapter' && c.chapterId === chapter.id);
     if (!exists) {
@@ -5537,7 +5537,7 @@ function renderProgress() {
     const completedChapters = Object.keys(appState.chapterProgress).filter(k => appState.chapterProgress[k] === 'completed').length;
     const totalChapters = chapters.length;
     const overallProgress = Math.round((completedChapters / totalChapters) * 100);
-    
+
     document.getElementById('progress-content').innerHTML = `
         <div style="text-align: center; margin-bottom: 30px;">
             <h3 style="color: #E94560;">Overall Progress</h3>
@@ -5550,20 +5550,20 @@ function renderProgress() {
         <h3 style="color: #E94560; margin-bottom: 20px;">Chapter-wise Progress</h3>
         <div class="chapters-grid">
             ${chapters.map(chapter => {
-                const isCompleted = appState.chapterProgress[chapter.id] === 'completed';
-                const score = appState.chapterScores[chapter.id] || 0;
-                return `
+        const isCompleted = appState.chapterProgress[chapter.id] === 'completed';
+        const score = appState.chapterScores[chapter.id] || 0;
+        return `
                     <div class="chapter-card ${isCompleted ? 'completed' : ''}">
                         <div class="chapter-number">${chapter.number}</div>
                         <div class="chapter-title">${chapter.title}</div>
                         <div class="chapter-status">
-                            ${isCompleted ? 
-                                `<span class="status-badge completed">Score: ${score}%</span>` : 
-                                '<span class="status-badge in-progress">Not Completed</span>'}
+                            ${isCompleted ?
+                `<span class="status-badge completed">Score: ${score}%</span>` :
+                '<span class="status-badge in-progress">Not Completed</span>'}
                         </div>
                     </div>
                 `;
-            }).join('')}
+    }).join('')}
         </div>
     `;
 }
@@ -5571,7 +5571,7 @@ function renderProgress() {
 // Render final exam
 function renderFinalExam() {
     const allChaptersCompleted = chapters.every(c => appState.chapterProgress[c.id] === 'completed');
-    
+
     if (!allChaptersCompleted) {
         document.getElementById('final-exam-content').innerHTML = `
             <div style="text-align: center; padding: 50px;">
@@ -5587,7 +5587,7 @@ function renderFinalExam() {
         `;
         return;
     }
-    
+
     if (appState.finalExamCompleted) {
         document.getElementById('final-exam-content').innerHTML = `
             <div style="text-align: center; padding: 50px;">
@@ -5606,7 +5606,7 @@ function renderFinalExam() {
         `;
         return;
     }
-    
+
     document.getElementById('final-exam-content').innerHTML = `
         <div style="text-align: center; padding: 30px;">
             <div style="font-size: 4em; margin-bottom: 20px;">📝</div>
@@ -5651,18 +5651,18 @@ async function startFinalExam() {
         'By clicking OK, you agree to screen and camera monitoring.\n\n' +
         'Click OK to Allow & Start Final Exam or Cancel to go back.'
     );
-    
+
     if (!confirmed) return;
-    
+
     // Start screen sharing
     var screenShareStarted = await startScreenSharing();
     if (!screenShareStarted) {
         alert('Screen sharing is required for the Final Exam. Please allow screen sharing to continue.');
     }
-    
+
     // Show monitoring active notification
     alert('MONITORING ACTIVE\n\nYour screen and camera are now being monitored. Do not switch apps or minimize during the exam.');
-    
+
     appState.isMonitoring = true;
     finalExamState = {
         currentQuestion: 0,
@@ -5684,7 +5684,7 @@ function retakeFinalExam() {
 function renderFinalExamMCQ() {
     const question = finalExamQuestions.mcq[finalExamState.currentQuestion];
     const total = finalExamQuestions.mcq.length;
-    
+
     document.getElementById('final-exam-content').innerHTML = `
         <h3 style="color: #E94560; margin-bottom: 20px;">Part A: Multiple Choice Questions (50 marks)</h3>
         
@@ -5725,15 +5725,15 @@ function selectFinalOption(index) {
 
 function submitFinalMCQ() {
     const question = finalExamQuestions.mcq[finalExamState.currentQuestion];
-    
+
     finalExamState.mcqAnswers.push(finalSelectedOption);
     if (finalSelectedOption === question.answer) {
         finalExamState.mcqScore += 2;
     }
-    
+
     finalExamState.currentQuestion++;
     finalSelectedOption = null;
-    
+
     if (finalExamState.currentQuestion >= finalExamQuestions.mcq.length) {
         renderFinalExamPenPaper();
     } else {
@@ -5777,35 +5777,35 @@ function submitFinalExam() {
     // Stop screen sharing and monitoring
     appState.isMonitoring = false;
     stopScreenSharing();
-    
+
     let penPaperScore = 0;
     finalExamQuestions.penPaper.forEach((q, i) => {
         const marks = parseInt(document.getElementById(`pen-paper-${i}`).value) || 0;
         penPaperScore += Math.min(marks, q.marks);
     });
-    
+
     const totalScore = finalExamState.mcqScore + penPaperScore;
     appState.finalExamScore = totalScore;
     appState.finalExamCompleted = true;
-    
+
     const passed = totalScore >= 80;
-    
+
     if (passed) {
         // Generate final exam certificate (Case 2)
         generateFinalExamCertificate(totalScore);
-        
+
         // Generate master certificate (Case 3)
         generateMasterCertificate(totalScore);
     }
-    
+
     saveState();
-    
+
     // Show result
     const modal = document.getElementById('result-modal');
     document.getElementById('result-icon').innerHTML = passed ? '🏆' : '📚';
     document.getElementById('result-icon').className = `result-icon ${passed ? 'pass' : 'fail'}`;
     document.getElementById('result-score').textContent = `${totalScore}/100`;
-    
+
     if (passed) {
         document.getElementById('result-message').innerHTML = `
             <strong style="color: #4CAF50; font-size: 1.5em;">CONGRATULATIONS!</strong><br><br>
@@ -5833,7 +5833,7 @@ function submitFinalExam() {
             Review the chapters and try again.
         `;
     }
-    
+
     modal.classList.add('active');
 }
 
@@ -5845,7 +5845,7 @@ function generateFinalExamCertificate(score) {
         date: new Date().toLocaleDateString(),
         studentName: appState.studentName
     };
-    
+
     const exists = appState.certificates.find(c => c.type === 'final-exam');
     if (!exists) {
         appState.certificates.push(cert);
@@ -5866,7 +5866,7 @@ function generateMasterCertificate(score) {
         studentName: appState.studentName,
         chaptersCompleted: 10
     };
-    
+
     const exists = appState.certificates.find(c => c.type === 'master');
     if (!exists) {
         appState.certificates.push(cert);
@@ -5891,13 +5891,13 @@ function renderCertificates() {
         `;
         return;
     }
-    
+
     // Sort certificates: master first, then final-exam, then chapters
     const sortedCerts = [...appState.certificates].sort((a, b) => {
         const order = { 'master': 0, 'final-exam': 1, 'chapter': 2 };
         return order[a.type] - order[b.type];
     });
-    
+
     document.getElementById('certificate-content').innerHTML = `
         <div style="margin-bottom: 30px;">
             <p style="color: #aaa; text-align: center;">You have earned ${appState.certificates.length} certificate(s)</p>
@@ -6063,7 +6063,7 @@ function showMainApp() {
     document.getElementById('main-app').classList.remove('hidden');
     document.getElementById('display-name').textContent = appState.studentName || 'Student';
     document.getElementById('display-role').textContent = appState.isAdmin ? 'KRWUTARTH' : 'Student';
-    
+
     const adminTab = document.getElementById('admin-tab');
     if (appState.isAdmin) {
         adminTab.classList.remove('hidden');
@@ -6091,7 +6091,7 @@ async function handleLogin() {
     if (!username || !password) { alert('Please enter email and password'); return; }
     const btn = event.target;
     btn.disabled = true; btn.textContent = 'Logging in...';
-    
+
     try {
         // Always use the backend API for login (including admin)
         const response = await fetch(API_URL + '/api/auth/login', {
@@ -6141,7 +6141,7 @@ function loadFirebaseSDK() {
             resolve();
             return;
         }
-        
+
         // Load Firebase App SDK
         const appScript = document.createElement('script');
         appScript.src = 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js';
@@ -6190,34 +6190,34 @@ async function handleGoogleLogin() {
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', loadingHtml);
-        
+
         // Load Firebase SDK if not loaded
         await loadFirebaseSDK();
-        
+
         // Remove loading modal
         const loadingModal = document.getElementById('google-loading-modal');
         if (loadingModal) loadingModal.remove();
-        
+
         // Sign in with popup - this opens Google's account chooser in browser
         const result = await firebaseAuth.signInWithPopup(googleProvider);
-        
+
         // Get user info from Google
         const user = result.user;
         const email = user.email;
         const displayName = user.displayName || email.split('@')[0];
-        
+
         console.log('Google Sign-In successful:', email, displayName);
-        
+
         // Process the Google email with our backend
         await processGoogleEmail(email, displayName);
-        
+
     } catch (error) {
         console.error('Google Sign-In error:', error);
-        
+
         // Remove loading modal if still present
         const loadingModal = document.getElementById('google-loading-modal');
         if (loadingModal) loadingModal.remove();
-        
+
         // Handle specific errors
         if (error.code === 'auth/popup-closed-by-user') {
             // User closed the popup, no need to show error
@@ -6236,7 +6236,7 @@ async function handleGoogleLogin() {
             alert('Google Sign-In is not enabled.\n\nPlease enable it in Firebase Console:\nAuthentication > Sign-in method > Google\n\nOr use Email/Password login instead.');
             return;
         }
-        
+
         // Show error with fallback option
         const useEmailFallback = confirm('Google Sign-In failed: ' + (error.message || 'Unknown error') + '\n\nWould you like to enter your Google email manually instead?');
         if (useEmailFallback) {
@@ -6292,7 +6292,7 @@ function showGoogleEmailModal() {
     `;
     document.body.insertAdjacentHTML('beforeend', modalHtml);
     document.getElementById('google-email-input').focus();
-    
+
     document.getElementById('google-email-input').addEventListener('keypress', (e) => {
         if (e.key === 'Enter') submitGoogleEmail();
     });
@@ -6305,12 +6305,12 @@ function showGoogleEmailModal() {
 async function submitGoogleEmail() {
     const email = document.getElementById('google-email-input').value.trim();
     const name = document.getElementById('google-name-input').value.trim();
-    
+
     if (!email || !email.includes('@')) {
         alert('Please enter a valid email address');
         return;
     }
-    
+
     document.getElementById('google-login-modal').remove();
     await processGoogleEmail(email, name || email.split('@')[0]);
 }
@@ -6324,10 +6324,10 @@ async function processGoogleEmail(email, googleName) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: email })
         });
-        
+
         if (checkResponse.ok) {
             const checkData = await checkResponse.json();
-            
+
             if (checkData.exists) {
                 // User exists - use google-login endpoint (no password needed)
                 const loginResponse = await fetch(API_URL + '/api/auth/google-login', {
@@ -6335,7 +6335,7 @@ async function processGoogleEmail(email, googleName) {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: email })
                 });
-                
+
                 if (loginResponse.ok) {
                     const data = await loginResponse.json();
                     localStorage.setItem('authToken', data.access_token);
@@ -6356,11 +6356,11 @@ async function processGoogleEmail(email, googleName) {
                 }
             }
         }
-        
+
         // User doesn't exist - ask for registration details
         let firstName = googleName ? googleName.split(' ')[0] : '';
         let surname = googleName ? googleName.split(' ').slice(1).join(' ') : '';
-        
+
         if (!firstName) {
             firstName = prompt('Welcome! Please enter your First Name:');
             if (!firstName || !firstName.trim()) {
@@ -6368,7 +6368,7 @@ async function processGoogleEmail(email, googleName) {
                 return;
             }
         }
-        
+
         if (!surname) {
             surname = prompt('Please enter your Surname:');
             if (!surname || !surname.trim()) {
@@ -6376,29 +6376,29 @@ async function processGoogleEmail(email, googleName) {
                 return;
             }
         }
-        
+
         const dob = prompt('Please enter your Date of Birth (DD/MM/YYYY):');
         if (!dob || dob.length !== 10) {
             alert('Please enter a valid date of birth');
             return;
         }
-        
+
         const fullName = firstName.trim() + ' ' + surname.trim();
-        
+
         // Register with backend
         const registerResponse = await fetch(API_URL + '/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                username: email, 
-                password: 'google-oauth-' + Date.now(), 
-                name: fullName, 
+            body: JSON.stringify({
+                username: email,
+                password: 'google-oauth-' + Date.now(),
+                name: fullName,
                 platform: 'web',
                 is_google: true,
                 dob: dob
             })
         });
-        
+
         if (registerResponse.ok) {
             // Now login using google-login endpoint
             const loginResp = await fetch(API_URL + '/api/auth/google-login', {
@@ -6406,7 +6406,7 @@ async function processGoogleEmail(email, googleName) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email })
             });
-            
+
             if (loginResp.ok) {
                 const data = await loginResp.json();
                 localStorage.setItem('authToken', data.access_token);
@@ -6426,7 +6426,7 @@ async function processGoogleEmail(email, googleName) {
             const errorData = await registerResponse.json();
             alert('Registration failed: ' + (errorData.detail || 'Unknown error'));
         }
-        
+
     } catch (error) {
         console.error('Google login error:', error);
         alert('Login failed: ' + error.message + '\n\nPlease try using Email/Password login instead.');
@@ -6440,11 +6440,11 @@ async function handleRegister() {
     const dob = document.getElementById('register-dob')?.value || null;
     const photoInput = document.getElementById('register-photo');
     let profilePhoto = null;
-    
+
     if (photoInput && photoInput.files && photoInput.files[0]) {
         profilePhoto = await convertFileToBase64(photoInput.files[0]);
     }
-    
+
     if (!name || !username || !password) { alert('Please fill all fields'); return; }
     const btn = document.querySelector('.login-btn') || document.getElementById('register-btn');
     if (btn) { btn.disabled = true; btn.textContent = 'Registering...'; }
@@ -6542,15 +6542,15 @@ function showProfileSection() {
     const popup = document.createElement('div');
     popup.id = 'profile-popup';
     popup.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;';
-    
-    const photoHtml = appState.userPhoto 
+
+    const photoHtml = appState.userPhoto
         ? `<img src="${appState.userPhoto}" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid #7fff00; margin-bottom: 20px;">`
         : `<div style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #1a3d1a, #0d2818); border: 3px solid #7fff00; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 48px; color: #7fff00;">${appState.studentName ? appState.studentName.charAt(0).toUpperCase() : 'U'}</div>`;
-    
-    const dobHtml = appState.userDOB 
+
+    const dobHtml = appState.userDOB
         ? `<p style="color: #adff2f; font-size: 14px; margin-bottom: 15px;">Birthday: ${new Date(appState.userDOB).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</p>`
         : '';
-    
+
     popup.innerHTML = `
         <div style="background: linear-gradient(135deg, #1a3d1a, #0d2818); border: 2px solid #7fff00; border-radius: 20px; padding: 40px; text-align: center; max-width: 400px;">
             ${photoHtml}
@@ -6577,7 +6577,7 @@ function showEditProfilePopup() {
     const popup = document.createElement('div');
     popup.id = 'edit-profile-popup';
     popup.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;';
-    
+
     popup.innerHTML = `
         <div style="background: linear-gradient(135deg, #1a3d1a, #0d2818); border: 2px solid #7fff00; border-radius: 20px; padding: 40px; text-align: center; max-width: 400px; width: 90%;">
             <h2 style="color: #7fff00; font-size: 24px; margin-bottom: 20px;">Edit Profile</h2>
@@ -6612,23 +6612,23 @@ async function saveProfile() {
     const dob = document.getElementById('edit-dob')?.value;
     const photoInput = document.getElementById('edit-photo');
     let profilePhoto = null;
-    
+
     if (photoInput && photoInput.files && photoInput.files[0]) {
         profilePhoto = await convertFileToBase64(photoInput.files[0]);
     }
-    
+
     try {
         const response = await fetch(API_URL + '/api/user/update-profile', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + appState.authToken },
             body: JSON.stringify({ name, date_of_birth: dob, profile_photo: profilePhoto })
         });
-        
+
         if (response.ok) {
             if (name) appState.studentName = name;
             if (dob) appState.userDOB = dob;
             if (profilePhoto) appState.userPhoto = profilePhoto;
-            
+
             document.getElementById('display-name').textContent = appState.studentName;
             updateProfilePhotoDisplay();
             saveState();
@@ -6675,7 +6675,7 @@ function renderChatMessages() {
         container.innerHTML = '<div style="text-align: center; color: #888; padding: 50px;">No messages yet. Start the conversation!</div>';
         return;
     }
-    container.innerHTML = appState.chatMessages.map(msg => 
+    container.innerHTML = appState.chatMessages.map(msg =>
         '<div class="chat-message ' + (msg.user_id === appState.userId ? 'own' : 'other') + (msg.is_ai ? ' ai' : '') + '">' +
         '<div class="chat-sender">' + msg.sender_name + (msg.is_ai ? ' (AI)' : '') + '</div>' +
         '<div class="chat-text">' + msg.content + '</div>' +
@@ -6719,7 +6719,7 @@ async function loadUserChatMessages() {
 // Start auto-refresh for chat messages (every 5 seconds for performance)
 function startChatAutoRefresh() {
     if (userChatRefreshInterval) clearInterval(userChatRefreshInterval);
-    userChatRefreshInterval = setInterval(function() {
+    userChatRefreshInterval = setInterval(function () {
         if (appState.isAdmin) {
             loadChatMessages();
         } else {
@@ -6740,16 +6740,16 @@ function stopChatAutoRefresh() {
 function renderUserChatMessages() {
     var chatDiv = document.getElementById('user-chat-messages');
     if (!chatDiv) return;
-    
+
     if (userChatMessages.length === 0) {
         chatDiv.innerHTML = '<div style="text-align: center; color: #888; padding: 50px;">Send a message to connect with your teacher</div>';
         return;
     }
-    
-    chatDiv.innerHTML = userChatMessages.map(function(msg) {
+
+    chatDiv.innerHTML = userChatMessages.map(function (msg) {
         var isAdmin = msg.is_admin_reply;
-        var time = new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        
+        var time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
         if (isAdmin) {
             // Admin message - left side (gray)
             return '<div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">' +
@@ -6767,7 +6767,7 @@ function renderUserChatMessages() {
                 '</div></div>';
         }
     }).join('');
-    
+
     chatDiv.scrollTop = chatDiv.scrollHeight;
 }
 
@@ -6776,7 +6776,7 @@ async function sendUserChatMessage() {
     var input = document.getElementById('chat-input');
     var content = input.value.trim();
     if (!content) return;
-    
+
     try {
         var response = await fetch(API_URL + '/api/messages', {
             method: 'POST',
@@ -6822,41 +6822,41 @@ function userVideoCall() {
 async function initiateUserCallWithWebRTC(callType) {
     currentCallUserId = 1; // Admin user ID
     currentCallType = callType;
-    
+
     try {
         // Get local media stream
-        var constraints = callType === 'video' 
-            ? { video: true, audio: true } 
+        var constraints = callType === 'video'
+            ? { video: true, audio: true }
             : { video: false, audio: true };
-        
+
         localStream = await navigator.mediaDevices.getUserMedia(constraints);
-        
+
         // Create peer connection
         peerConnection = new RTCPeerConnection(webrtcConfig);
-        
+
         // Add local tracks to peer connection
-        localStream.getTracks().forEach(function(track) {
+        localStream.getTracks().forEach(function (track) {
             peerConnection.addTrack(track, localStream);
         });
-        
+
         // Handle incoming tracks
-        peerConnection.ontrack = function(event) {
+        peerConnection.ontrack = function (event) {
             remoteStream = event.streams[0];
             var remoteVideo = document.getElementById('remote-video');
             if (remoteVideo) remoteVideo.srcObject = remoteStream;
         };
-        
+
         // Handle ICE candidates
-        peerConnection.onicecandidate = function(event) {
+        peerConnection.onicecandidate = function (event) {
             if (event.candidate) {
                 sendICECandidate(1, event.candidate); // Send to admin
             }
         };
-        
+
         // Create and send offer
         var offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
-        
+
         // Send offer to backend
         var response = await fetch(API_URL + '/api/webrtc/offer', {
             method: 'POST',
@@ -6867,7 +6867,7 @@ async function initiateUserCallWithWebRTC(callType) {
                 call_type: callType
             })
         });
-        
+
         if (response.ok) {
             appState.inCall = true;
             showCallUI(callType);
@@ -6886,41 +6886,41 @@ async function initiateUserCallWithWebRTC(callType) {
 async function initiateCallFromMobile(targetUserId, callType, existingCallId) {
     currentCallUserId = targetUserId;
     currentCallType = callType;
-    
+
     try {
         // Get local media stream
-        var constraints = callType === 'video' 
-            ? { video: true, audio: true } 
+        var constraints = callType === 'video'
+            ? { video: true, audio: true }
             : { video: false, audio: true };
-        
+
         localStream = await navigator.mediaDevices.getUserMedia(constraints);
-        
+
         // Create peer connection
         peerConnection = new RTCPeerConnection(webrtcConfig);
-        
+
         // Add local tracks to peer connection
-        localStream.getTracks().forEach(function(track) {
+        localStream.getTracks().forEach(function (track) {
             peerConnection.addTrack(track, localStream);
         });
-        
+
         // Handle incoming tracks
-        peerConnection.ontrack = function(event) {
+        peerConnection.ontrack = function (event) {
             remoteStream = event.streams[0];
             var remoteVideo = document.getElementById('remote-video');
             if (remoteVideo) remoteVideo.srcObject = remoteStream;
         };
-        
+
         // Handle ICE candidates
-        peerConnection.onicecandidate = function(event) {
+        peerConnection.onicecandidate = function (event) {
             if (event.candidate) {
                 sendICECandidate(targetUserId, event.candidate);
             }
         };
-        
+
         // Create and send offer with real SDP
         var offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
-        
+
         // Send real SDP offer to backend (replacing the mobile_call_request placeholder)
         var response = await fetch(API_URL + '/api/webrtc/offer', {
             method: 'POST',
@@ -6931,7 +6931,7 @@ async function initiateCallFromMobile(targetUserId, callType, existingCallId) {
                 call_type: callType
             })
         });
-        
+
         if (response.ok) {
             appState.inCall = true;
             showCallUI(callType);
@@ -6963,7 +6963,7 @@ function stopIncomingCallPolling() {
 
 async function checkForIncomingCalls() {
     if (!appState.authToken || appState.inCall) return;
-    
+
     try {
         var response = await fetch(API_URL + '/api/webrtc/pending-calls', {
             headers: { 'Authorization': 'Bearer ' + appState.authToken }
@@ -6984,10 +6984,10 @@ async function checkForIncomingCalls() {
 function showIncomingCallUI(call) {
     // Don't show if already in a call or if modal already exists
     if (appState.inCall || document.getElementById('incoming-call-modal')) return;
-    
+
     var modal = document.createElement('div');
     modal.id = 'incoming-call-modal';
-    modal.innerHTML = 
+    modal.innerHTML =
         '<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center;">' +
         '<div style="font-size: 80px; margin-bottom: 20px;">' + (call.call_type === 'video' ? '📹' : '📞') + '</div>' +
         '<h2 style="color: #E94560; margin-bottom: 10px;">Incoming ' + (call.call_type === 'video' ? 'Video' : 'Voice') + ' Call</h2>' +
@@ -7005,50 +7005,50 @@ async function answerIncomingCall(callId, offerSdp, callType) {
     // Remove incoming call modal
     var modal = document.getElementById('incoming-call-modal');
     if (modal) modal.remove();
-    
+
     currentCallUserId = 1; // Admin
     currentCallType = callType;
-    
+
     try {
         // Get local media stream
-        var constraints = callType === 'video' 
-            ? { video: true, audio: true } 
+        var constraints = callType === 'video'
+            ? { video: true, audio: true }
             : { video: false, audio: true };
-        
+
         localStream = await navigator.mediaDevices.getUserMedia(constraints);
-        
+
         // Create peer connection
         peerConnection = new RTCPeerConnection(webrtcConfig);
-        
+
         // Add local tracks
-        localStream.getTracks().forEach(function(track) {
+        localStream.getTracks().forEach(function (track) {
             peerConnection.addTrack(track, localStream);
         });
-        
+
         // Handle incoming tracks
-        peerConnection.ontrack = function(event) {
+        peerConnection.ontrack = function (event) {
             remoteStream = event.streams[0];
             var remoteVideo = document.getElementById('remote-video');
             if (remoteVideo) remoteVideo.srcObject = remoteStream;
         };
-        
+
         // Handle ICE candidates
-        peerConnection.onicecandidate = function(event) {
+        peerConnection.onicecandidate = function (event) {
             if (event.candidate) {
                 sendICECandidate(1, event.candidate);
             }
         };
-        
+
         // Set remote description (the offer)
         await peerConnection.setRemoteDescription(new RTCSessionDescription({
             type: 'offer',
             sdp: offerSdp
         }));
-        
+
         // Create answer
         var answer = await peerConnection.createAnswer();
         await peerConnection.setLocalDescription(answer);
-        
+
         // Send answer to backend
         var response = await fetch(API_URL + '/api/webrtc/answer', {
             method: 'POST',
@@ -7058,7 +7058,7 @@ async function answerIncomingCall(callId, offerSdp, callType) {
                 sdp: answer.sdp
             })
         });
-        
+
         if (response.ok) {
             appState.inCall = true;
             showCallUI(callType);
@@ -7077,13 +7077,13 @@ async function answerIncomingCall(callId, offerSdp, callType) {
 async function rejectIncomingCall(callId) {
     var modal = document.getElementById('incoming-call-modal');
     if (modal) modal.remove();
-    
+
     try {
         await fetch(API_URL + '/api/webrtc/end-call?target_user_id=1', {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + appState.authToken }
         });
-    } catch (e) {}
+    } catch (e) { }
 }
 
 // Text-to-Speech function for AI messages
@@ -7094,12 +7094,12 @@ function speakText(text, buttonId) {
         window.speechSynthesis.cancel();
         currentSpeech = null;
         // Reset all speaker buttons
-        document.querySelectorAll('.speaker-btn').forEach(function(btn) {
+        document.querySelectorAll('.speaker-btn').forEach(function (btn) {
             btn.innerHTML = '🔊';
             btn.title = 'Listen';
         });
     }
-    
+
     // If clicking the same button that was speaking, just stop
     var btn = document.getElementById(buttonId);
     if (btn && btn.innerHTML === '⏹️') {
@@ -7107,35 +7107,35 @@ function speakText(text, buttonId) {
         btn.title = 'Listen';
         return;
     }
-    
+
     // Create speech utterance
     var utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
     utterance.rate = 0.9;
     utterance.pitch = 1;
-    
+
     // Update button to show playing
     if (btn) {
         btn.innerHTML = '⏹️';
         btn.title = 'Stop';
     }
-    
-    utterance.onend = function() {
+
+    utterance.onend = function () {
         currentSpeech = null;
         if (btn) {
             btn.innerHTML = '🔊';
             btn.title = 'Listen';
         }
     };
-    
-    utterance.onerror = function() {
+
+    utterance.onerror = function () {
         currentSpeech = null;
         if (btn) {
             btn.innerHTML = '🔊';
             btn.title = 'Listen';
         }
     };
-    
+
     currentSpeech = utterance;
     window.speechSynthesis.speak(utterance);
 }
@@ -7148,7 +7148,7 @@ function renderAIMessages() {
         container.innerHTML = '<div class="ai-message assistant"><div class="ai-role">Llama 3 AI Assistant</div><div class="chat-text">Hello! I am your AI assistant. Ask me any questions about NCERT Class 6 Mathematics!</div><button class="speaker-btn" id="speaker-welcome" onclick="speakText(\'Hello! I am your AI assistant. Ask me any questions about NCERT Class 6 Mathematics!\', \'speaker-welcome\')" title="Listen">🔊</button></div>';
         return;
     }
-    container.innerHTML = appState.aiMessages.map(function(msg, index) {
+    container.innerHTML = appState.aiMessages.map(function (msg, index) {
         var speakerBtn = '';
         if (msg.role === 'assistant' && msg.content !== 'Thinking...') {
             speakerBtn = '<button class="speaker-btn" id="speaker-' + index + '" onclick="speakText(\'' + msg.content.replace(/'/g, "\\'").replace(/\n/g, ' ') + '\', \'speaker-' + index + '\')" title="Listen">🔊</button>';
@@ -7166,12 +7166,12 @@ async function askAI() {
     appState.aiMessages.push({ role: 'user', content: content });
     renderAIMessages();
     input.value = '';
-    
+
     // Show loading indicator
     const loadingMsg = { role: 'assistant', content: 'Thinking...' };
     appState.aiMessages.push(loadingMsg);
     renderAIMessages();
-    
+
     try {
         // Use backend API for AI chat
         const response = await fetch(API_URL + '/api/ai/chat', {
@@ -7185,10 +7185,10 @@ async function askAI() {
                 chapter_id: appState.currentChapter ? appState.currentChapter.id : null
             })
         });
-        
+
         // Remove loading message
         appState.aiMessages.pop();
-        
+
         if (response.ok) {
             const data = await response.json();
             appState.aiMessages.push({ role: 'assistant', content: data.response });
@@ -7213,7 +7213,7 @@ async function loadAdminDashboard() {
         document.getElementById('admin-stats').innerHTML = '<p style="color: #f44336;">Access denied. Admin only.</p>';
         return;
     }
-    
+
     // Get fresh token from localStorage to ensure we have the latest
     var token = appState.authToken;
     if (!token) {
@@ -7222,12 +7222,12 @@ async function loadAdminDashboard() {
             appState.authToken = token;
         }
     }
-    
+
     if (!token) {
         document.getElementById('admin-stats').innerHTML = '<p style="color: #f44336;">Please login again to access admin dashboard.</p>';
         return;
     }
-    
+
     try {
         const response = await fetch(API_URL + '/api/admin/dashboard', {
             headers: { 'Authorization': 'Bearer ' + token }
@@ -7245,7 +7245,7 @@ async function loadAdminDashboard() {
         console.error('Admin load error:', e);
         document.getElementById('admin-stats').innerHTML = '<div class="admin-stat-card"><div class="admin-stat-value">-</div><div class="admin-stat-label">Unable to load data</div></div>';
     }
-    
+
     // Also fetch active screen shares
     fetchActiveScreenShares();
 }
@@ -7256,10 +7256,10 @@ var screenSharePollInterval = null;
 // Fetch and display active screen shares
 async function fetchActiveScreenShares() {
     if (!appState.isAdmin) return;
-    
+
     var token = appState.authToken || localStorage.getItem('authToken');
     if (!token) return;
-    
+
     try {
         var response = await fetch(API_URL + '/api/admin/screen-shares', {
             headers: { 'Authorization': 'Bearer ' + token }
@@ -7280,7 +7280,7 @@ var adminScreenShareConnections = {};
 var screenShareAutoConnectInterval = null;
 function startScreenShareAutoConnect() {
     if (screenShareAutoConnectInterval) clearInterval(screenShareAutoConnectInterval);
-    screenShareAutoConnectInterval = setInterval(function() {
+    screenShareAutoConnectInterval = setInterval(function () {
         if (appState.isAdmin) {
             fetchScreenShareOffers();
         }
@@ -7298,17 +7298,17 @@ function stopScreenShareAutoConnect() {
 function renderScreenShares(screenShares) {
     var monitorDiv = document.getElementById('screen-share-monitor');
     if (!monitorDiv) return;
-    
+
     if (screenShares.length === 0) {
         monitorDiv.innerHTML = '<div style="text-align: center; color: #888; padding: 30px;">No students currently taking exams. When students start exams with screen sharing enabled, they will appear here.</div>';
         return;
     }
-    
-    monitorDiv.innerHTML = screenShares.map(function(share) {
+
+    monitorDiv.innerHTML = screenShares.map(function (share) {
         var startTime = share.started_at ? new Date(share.started_at).toLocaleTimeString() : 'Unknown';
         var examType = share.exam_type === 'chapter_quiz' ? 'Chapter Quiz' : 'Final Exam';
         var progress = share.current_question + '/' + share.total_questions;
-        
+
         return '<div style="background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,255,255,0.1)); border: 2px solid #00ff88; border-radius: 15px; padding: 20px; margin-bottom: 15px;">' +
             '<div style="display: flex; justify-content: space-between; align-items: center;">' +
             '<div>' +
@@ -7335,18 +7335,18 @@ function renderScreenShares(screenShares) {
             '</div>' +
             '</div>';
     }).join('');
-    
+
     // Fetch screenshots for all active screen shares
-    screenShares.forEach(function(share) {
+    screenShares.forEach(function (share) {
         fetchStudentScreenshot(share.user_id);
     });
-    
+
     // Start auto-refresh of screenshots every 5 seconds
     if (window.screenshotRefreshInterval) {
         clearInterval(window.screenshotRefreshInterval);
     }
-    window.screenshotRefreshInterval = setInterval(function() {
-        screenShares.forEach(function(share) {
+    window.screenshotRefreshInterval = setInterval(function () {
+        screenShares.forEach(function (share) {
             fetchStudentScreenshot(share.user_id);
         });
     }, 5000);
@@ -7356,12 +7356,12 @@ function renderScreenShares(screenShares) {
 async function fetchStudentScreenshot(userId) {
     var token = appState.authToken || localStorage.getItem('authToken');
     if (!token) return;
-    
+
     try {
         var response = await fetch(API_URL + '/api/admin/screen-share/screenshot/' + userId, {
             headers: { 'Authorization': 'Bearer ' + token }
         });
-        
+
         if (response.ok) {
             var data = await response.json();
             var container = document.getElementById('screenshot-container-' + userId);
@@ -7383,10 +7383,10 @@ async function adminForceSubmit(userId, userName) {
     if (!confirm('Are you sure you want to auto-submit ' + userName + '\'s exam for cheating?')) {
         return;
     }
-    
+
     var token = appState.authToken || localStorage.getItem('authToken');
     if (!token) return;
-    
+
     try {
         var response = await fetch(API_URL + '/api/admin/force-submit', {
             method: 'POST',
@@ -7399,7 +7399,7 @@ async function adminForceSubmit(userId, userName) {
                 reason: 'cheating'
             })
         });
-        
+
         if (response.ok) {
             alert('Exam auto-submitted for ' + userName + '. They will see a cheating message.');
             fetchActiveScreenShares();
@@ -7416,14 +7416,14 @@ async function adminForceSubmit(userId, userName) {
 async function fetchScreenShareOffers() {
     var token = appState.authToken || localStorage.getItem('authToken');
     if (!token) return;
-    
+
     try {
         var response = await fetch(API_URL + '/api/admin/screen-share-offers', {
             headers: { 'Authorization': 'Bearer ' + token }
         });
         if (response.ok) {
             var data = await response.json();
-            data.offers.forEach(function(offer) {
+            data.offers.forEach(function (offer) {
                 if (offer.status === 'pending' && !adminScreenShareConnections[offer.user_id]) {
                     connectToStudentScreen(offer);
                 }
@@ -7438,7 +7438,7 @@ async function fetchScreenShareOffers() {
 async function connectToStudentScreen(offer) {
     var token = appState.authToken || localStorage.getItem('authToken');
     if (!token) return;
-    
+
     try {
         var pc = new RTCPeerConnection({
             iceServers: [
@@ -7448,22 +7448,22 @@ async function connectToStudentScreen(offer) {
                 { urls: 'stun:stun3.l.google.com:19302' }
             ]
         });
-        
+
         adminScreenShareConnections[offer.user_id] = pc;
-        
+
         // Add transceiver to receive video
         pc.addTransceiver('video', { direction: 'recvonly' });
-        
-        pc.ontrack = function(event) {
+
+        pc.ontrack = function (event) {
             console.log('Received track from student:', offer.user_id, event.streams);
             var videoElement = document.getElementById('screen-video-' + offer.user_id);
             if (videoElement && event.streams[0]) {
                 videoElement.srcObject = event.streams[0];
-                videoElement.play().catch(function(e) { console.log('Video play error:', e); });
+                videoElement.play().catch(function (e) { console.log('Video play error:', e); });
             }
         };
-        
-        pc.onconnectionstatechange = function() {
+
+        pc.onconnectionstatechange = function () {
             console.log('Connection state for user ' + offer.user_id + ':', pc.connectionState);
             if (pc.connectionState === 'connected') {
                 var videoElement = document.getElementById('screen-video-' + offer.user_id);
@@ -7477,8 +7477,8 @@ async function connectToStudentScreen(offer) {
                 }
             }
         };
-        
-        pc.onicecandidate = function(event) {
+
+        pc.onicecandidate = function (event) {
             if (event.candidate) {
                 fetch(API_URL + '/api/screen-share/ice-candidate', {
                     method: 'POST',
@@ -7492,17 +7492,17 @@ async function connectToStudentScreen(offer) {
                         sdp_mid: event.candidate.sdpMid,
                         sdp_m_line_index: event.candidate.sdpMLineIndex
                     })
-                }).catch(function(e) { console.log('ICE send error:', e); });
+                }).catch(function (e) { console.log('ICE send error:', e); });
             }
         };
-        
+
         // Set remote description from student's offer
         await pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: offer.sdp }));
-        
+
         // Create answer
         var answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
-        
+
         // Send answer to student
         await fetch(API_URL + '/api/admin/screen-share-answer', {
             method: 'POST',
@@ -7515,10 +7515,10 @@ async function connectToStudentScreen(offer) {
                 sdp: answer.sdp
             })
         });
-        
+
         // Poll for ICE candidates from student
         pollStudentICECandidates(offer.user_id, pc);
-        
+
     } catch (e) {
         console.error('Connect to student screen error:', e);
     }
@@ -7528,28 +7528,28 @@ async function connectToStudentScreen(offer) {
 function pollStudentICECandidates(userId, pc) {
     var token = appState.authToken || localStorage.getItem('authToken');
     if (!token) return;
-    
-    var pollInterval = setInterval(async function() {
+
+    var pollInterval = setInterval(async function () {
         try {
             var response = await fetch(API_URL + '/api/screen-share/ice-candidates/' + userId, {
                 headers: { 'Authorization': 'Bearer ' + token }
             });
             if (response.ok) {
                 var data = await response.json();
-                data.candidates.forEach(function(candidate) {
+                data.candidates.forEach(function (candidate) {
                     if (candidate.candidate) {
                         pc.addIceCandidate(new RTCIceCandidate({
                             candidate: candidate.candidate,
                             sdpMid: candidate.sdp_mid,
                             sdpMLineIndex: candidate.sdp_m_line_index
-                        })).catch(function(e) { console.log('Add ICE error:', e); });
+                        })).catch(function (e) { console.log('Add ICE error:', e); });
                     }
                 });
             }
         } catch (e) {
             console.log('Poll ICE error:', e);
         }
-        
+
         // Stop polling if connection is closed
         if (!adminScreenShareConnections[userId] || pc.connectionState === 'closed') {
             clearInterval(pollInterval);
@@ -7584,7 +7584,7 @@ var adminChatRefreshInterval = null;
 function startAdminChatRefresh() {
     if (adminChatRefreshInterval) clearInterval(adminChatRefreshInterval);
     // Refresh admin chat every 3 seconds if a user is selected
-    adminChatRefreshInterval = setInterval(function() {
+    adminChatRefreshInterval = setInterval(function () {
         if (selectedChatUserId) {
             loadChatHistory(selectedChatUserId);
         }
@@ -7603,31 +7603,31 @@ function renderAdminDashboard(data) {
     // Calculate platform stats
     var apkUsers = 0, webUsers = 0, exeUsers = 0;
     if (data.platform_stats) {
-        data.platform_stats.forEach(function(p) {
+        data.platform_stats.forEach(function (p) {
             if (p.platform === 'apk') apkUsers = p.count;
             else if (p.platform === 'web') webUsers = p.count;
             else if (p.platform === 'exe') exeUsers = p.count;
         });
     }
-    
-    document.getElementById('admin-stats').innerHTML = 
+
+    document.getElementById('admin-stats').innerHTML =
         '<div class="admin-stat-card"><div class="admin-stat-value">' + (data.total_users || 0) + '</div><div class="admin-stat-label">Total Users</div></div>' +
         '<div class="admin-stat-card"><div class="admin-stat-value">' + apkUsers + '</div><div class="admin-stat-label">APK Users</div></div>' +
         '<div class="admin-stat-card"><div class="admin-stat-value">' + webUsers + '</div><div class="admin-stat-label">Web Users</div></div>' +
         '<div class="admin-stat-card"><div class="admin-stat-value">' + (data.active_users || 0) + '</div><div class="admin-stat-label">Active Today</div></div>' +
         '<div class="admin-stat-card" style="background: linear-gradient(135deg, #4CAF50, #2E7D32);"><div class="admin-stat-value" style="cursor: pointer;" onclick="unlockAllUsersChapters()">Unlock All</div><div class="admin-stat-label">Unlock All Users</div></div>';
-    
+
     var tbody = document.getElementById('users-table');
     if (tbody) {
         if (data.users && data.users.length > 0) {
-            tbody.innerHTML = data.users.map(function(user) {
+            tbody.innerHTML = data.users.map(function (user) {
                 return '<tr><td>' + user.name + '</td><td>' + user.username + '</td><td>' + (user.platform || 'N/A') + '</td><td>' + (user.progress || 0) + '%</td><td>' + (user.last_login ? new Date(user.last_login).toLocaleString() : 'Never') + '</td><td><button class="admin-action-btn unlock" onclick="adminAction(' + user.id + ', \'unlock_all\')">Unlock</button><button class="admin-action-btn" style="background: #2196F3;" onclick="adminReplyToUser(' + user.id + ', \'' + user.name + '\')">Reply</button></td></tr>';
             }).join('');
         } else {
             tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: #888;"><div style="font-size: 40px; margin-bottom: 10px;">👥</div><div style="font-size: 16px; font-weight: bold; color: #fff; margin-bottom: 5px;">No Users Yet</div><div>When students register and use the app, they will appear here.</div></td></tr>';
         }
     }
-    
+
     // Display login notifications
     var loginNotificationsDiv = document.getElementById('admin-login-notifications');
     if (!loginNotificationsDiv) {
@@ -7641,14 +7641,14 @@ function renderAdminDashboard(data) {
         }
     }
     if (loginNotificationsDiv && data.login_notifications) {
-        loginNotificationsDiv.innerHTML = data.login_notifications.map(function(notif) {
+        loginNotificationsDiv.innerHTML = data.login_notifications.map(function (notif) {
             return '<div style="padding: 12px; background: rgba(76, 175, 80, 0.1); border-left: 3px solid #4CAF50; border-radius: 5px; margin-bottom: 8px;"><div style="color: #4CAF50; font-size: 0.85em;">' + new Date(notif.created_at).toLocaleString() + '</div><div style="margin-top: 5px; color: #fff;">' + notif.message + '</div></div>';
         }).join('') || '<p style="color: #888;">No login notifications yet.</p>';
     }
-    
+
     var messagesDiv = document.getElementById('admin-messages');
     if (messagesDiv && data.recent_messages) {
-        messagesDiv.innerHTML = data.recent_messages.map(function(msg) {
+        messagesDiv.innerHTML = data.recent_messages.map(function (msg) {
             return '<div style="padding: 15px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 10px;"><div style="display: flex; justify-content: space-between; align-items: center;"><div style="color: #E94560; font-size: 0.9em;">' + msg.sender_name + ' - ' + new Date(msg.created_at).toLocaleString() + '</div><button style="background: #2196F3; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;" onclick="adminReplyToUser(' + msg.user_id + ', \'' + msg.sender_name + '\')">Reply</button></div><div style="margin-top: 8px;">' + msg.content + '</div></div>';
         }).join('') || '<p style="color: #888;">No messages yet.</p>';
     }
@@ -7742,44 +7742,44 @@ var currentCallType = null;
 // Initialize WebRTC call
 async function initWebRTCCall(userId, callType) {
     if (!appState.isAdmin) { alert('Only admin can initiate calls'); return; }
-    
+
     currentCallUserId = userId;
     currentCallType = callType;
-    
+
     try {
         // Get local media stream
-        var constraints = callType === 'video' 
-            ? { video: true, audio: true } 
+        var constraints = callType === 'video'
+            ? { video: true, audio: true }
             : { video: false, audio: true };
-        
+
         localStream = await navigator.mediaDevices.getUserMedia(constraints);
-        
+
         // Create peer connection
         peerConnection = new RTCPeerConnection(webrtcConfig);
-        
+
         // Add local tracks to peer connection
-        localStream.getTracks().forEach(function(track) {
+        localStream.getTracks().forEach(function (track) {
             peerConnection.addTrack(track, localStream);
         });
-        
+
         // Handle incoming tracks
-        peerConnection.ontrack = function(event) {
+        peerConnection.ontrack = function (event) {
             remoteStream = event.streams[0];
             var remoteVideo = document.getElementById('remote-video');
             if (remoteVideo) remoteVideo.srcObject = remoteStream;
         };
-        
+
         // Handle ICE candidates
-        peerConnection.onicecandidate = function(event) {
+        peerConnection.onicecandidate = function (event) {
             if (event.candidate) {
                 sendICECandidate(userId, event.candidate);
             }
         };
-        
+
         // Create and send offer
         var offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
-        
+
         // Send offer to backend
         var response = await fetch(API_URL + '/api/webrtc/offer', {
             method: 'POST',
@@ -7790,7 +7790,7 @@ async function initWebRTCCall(userId, callType) {
                 call_type: callType
             })
         });
-        
+
         if (response.ok) {
             appState.inCall = true;
             showCallUI(callType);
@@ -7855,7 +7855,7 @@ async function handleICECandidate(candidateData) {
 // Poll for call updates (answer, ICE candidates, call ended)
 var callPollInterval = null;
 function startPollingForCallUpdates() {
-    callPollInterval = setInterval(async function() {
+    callPollInterval = setInterval(async function () {
         try {
             var response = await fetch(API_URL + '/api/notifications', {
                 headers: { 'Authorization': 'Bearer ' + appState.authToken }
@@ -7891,7 +7891,7 @@ async function markNotificationRead(notifId) {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + appState.authToken }
         });
-    } catch (e) {}
+    } catch (e) { }
 }
 
 // Show call UI - One-way video: Admin sees user, user doesn't see admin
@@ -7899,7 +7899,7 @@ function showCallUI(callType) {
     var callModal = document.createElement('div');
     callModal.id = 'call-modal';
     var isAdmin = appState.isAdmin;
-    
+
     // One-way video privacy: Admin sees user video, user only sees call status (not admin video)
     var videoContent = '';
     if (callType === 'video') {
@@ -7934,8 +7934,8 @@ function showCallUI(callType) {
             '<style>@keyframes audioWave { 0%, 100% { height: 10px; } 50% { height: 30px; } }</style>' +
             '<audio id="remote-audio" autoplay style="display: none;"></audio>';
     }
-    
-    callModal.innerHTML = 
+
+    callModal.innerHTML =
         '<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(10,31,10,0.95); z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center;">' +
         '<h2 style="color: #7fff00; margin-bottom: 20px; font-family: Orbitron, sans-serif;">' + (callType === 'video' ? 'Video' : 'Voice') + ' Call in Progress</h2>' +
         videoContent +
@@ -7945,7 +7945,7 @@ function showCallUI(callType) {
         '</div>' +
         '</div>';
     document.body.appendChild(callModal);
-    
+
     // Set local video stream
     if (callType === 'video' && localStream) {
         var localVideo = document.getElementById('local-video');
@@ -7958,7 +7958,7 @@ var isMuted = false;
 function toggleMute() {
     if (localStream) {
         var audioTracks = localStream.getAudioTracks();
-        audioTracks.forEach(function(track) {
+        audioTracks.forEach(function (track) {
             track.enabled = !track.enabled;
         });
         isMuted = !isMuted;
@@ -7978,7 +7978,7 @@ async function endWebRTCCall() {
                 method: 'POST',
                 headers: { 'Authorization': 'Bearer ' + appState.authToken }
             });
-        } catch (e) {}
+        } catch (e) { }
     }
     cleanupCall();
 }
@@ -7990,7 +7990,7 @@ function cleanupCall() {
         callPollInterval = null;
     }
     if (localStream) {
-        localStream.getTracks().forEach(function(track) { track.stop(); });
+        localStream.getTracks().forEach(function (track) { track.stop(); });
         localStream = null;
     }
     if (peerConnection) {
@@ -8001,7 +8001,7 @@ function cleanupCall() {
     currentCallUserId = null;
     currentCallType = null;
     appState.inCall = false;
-    
+
     var callModal = document.getElementById('call-modal');
     if (callModal) callModal.remove();
 }
@@ -8052,14 +8052,14 @@ function show3DModels(chapterId) {
         `;
         return;
     }
-    
+
     var models = chapter3DModels[chapterId] || [];
     var chapter = chapters.find(c => c.id === chapterId);
-    
-    document.getElementById('models-content').innerHTML = 
+
+    document.getElementById('models-content').innerHTML =
         '<button class="btn btn-secondary" onclick="show3DModels()" style="margin-bottom: 20px;">← Back to All Chapters</button>' +
         '<h3 style="color: #00ffff; font-family: \'Orbitron\', monospace; margin-bottom: 20px;">3D Models - Chapter ' + chapterId + ': ' + (chapter ? chapter.title : '') + '</h3>' +
-        '<div class="models-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">' + models.map(function(model) {
+        '<div class="models-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">' + models.map(function (model) {
             return '<div class="model-card" onclick="viewModel(' + model.id + ', \'' + model.name + '\', \'' + model.type + '\', \'' + model.description + '\')" style="background: linear-gradient(135deg, rgba(0, 255, 255, 0.05), rgba(255, 0, 255, 0.05)); border: 2px solid rgba(0, 255, 255, 0.3); padding: 20px; cursor: pointer; transition: all 0.3s;">' +
                 '<div class="model-icon" style="font-size: 3em; color: #00ffff; margin-bottom: 10px;">' + getModelIcon(model.type) + '</div>' +
                 '<div class="model-name" style="font-family: \'Orbitron\', monospace; color: #fff; font-size: 1.1em; margin-bottom: 10px;">' + model.name + '</div>' +
@@ -8097,7 +8097,7 @@ function viewModel(id, name, type, description) {
     document.getElementById('model-viewer').style.display = 'block';
     document.getElementById('model-title').textContent = name;
     document.getElementById('model-description').textContent = description;
-    
+
     // Clean up previous 3D scene
     if (current3DAnimationId) {
         cancelAnimationFrame(current3DAnimationId);
@@ -8105,12 +8105,12 @@ function viewModel(id, name, type, description) {
     if (current3DRenderer) {
         current3DRenderer.dispose();
     }
-    
+
     // Create real interactive 3D model using Three.js
     var modelContainer = document.getElementById('model-icon-display');
     modelContainer.innerHTML = '';
     modelContainer.style.cssText = 'width: 300px; height: 300px; margin: 20px auto; display: flex; align-items: center; justify-content: center;';
-    
+
     // Check if Three.js is available
     if (typeof THREE !== 'undefined') {
         // Create Three.js scene
@@ -8120,10 +8120,10 @@ function viewModel(id, name, type, description) {
         renderer.setSize(280, 280);
         renderer.setClearColor(0x000000, 0);
         modelContainer.appendChild(renderer.domElement);
-        
+
         current3DScene = scene;
         current3DRenderer = renderer;
-        
+
         // Add lighting
         var ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
         scene.add(ambientLight);
@@ -8133,9 +8133,9 @@ function viewModel(id, name, type, description) {
         var pointLight = new THREE.PointLight(0xE94560, 0.5);
         pointLight.position.set(-5, -5, 5);
         scene.add(pointLight);
-        
+
         var mesh;
-        
+
         if (type === 'cube' || type === 'blocks' || type === 'tiles') {
             // Create a real 3D cube with colored faces
             var geometry = new THREE.BoxGeometry(2, 2, 2);
@@ -8155,8 +8155,8 @@ function viewModel(id, name, type, description) {
         } else if (type === 'pyramid' || type === 'factortree') {
             // Create a real 3D pyramid (tetrahedron)
             var geometry = new THREE.ConeGeometry(1.5, 2.5, 4);
-            var material = new THREE.MeshPhongMaterial({ 
-                color: 0xE94560, 
+            var material = new THREE.MeshPhongMaterial({
+                color: 0xE94560,
                 shininess: 100,
                 flatShading: true
             });
@@ -8168,8 +8168,8 @@ function viewModel(id, name, type, description) {
         } else if (type === 'sphere' || type === 'circles') {
             // Create a real 3D sphere
             var geometry = new THREE.SphereGeometry(1.5, 32, 32);
-            var material = new THREE.MeshPhongMaterial({ 
-                color: 0xE94560, 
+            var material = new THREE.MeshPhongMaterial({
+                color: 0xE94560,
                 shininess: 100,
                 specular: 0x444444
             });
@@ -8177,8 +8177,8 @@ function viewModel(id, name, type, description) {
         } else if (type === 'cylinder' || type === 'prism') {
             // Create a 3D cylinder
             var geometry = new THREE.CylinderGeometry(1, 1, 2.5, 32);
-            var material = new THREE.MeshPhongMaterial({ 
-                color: 0x533483, 
+            var material = new THREE.MeshPhongMaterial({
+                color: 0x533483,
                 shininess: 100
             });
             mesh = new THREE.Mesh(geometry, material);
@@ -8188,16 +8188,16 @@ function viewModel(id, name, type, description) {
         } else if (type === 'torus' || type === 'ring') {
             // Create a 3D torus (donut)
             var geometry = new THREE.TorusGeometry(1.2, 0.5, 16, 100);
-            var material = new THREE.MeshPhongMaterial({ 
-                color: 0x0F3460, 
+            var material = new THREE.MeshPhongMaterial({
+                color: 0x0F3460,
                 shininess: 100
             });
             mesh = new THREE.Mesh(geometry, material);
         } else if (type === 'octahedron') {
             // Create a 3D octahedron
             var geometry = new THREE.OctahedronGeometry(1.5);
-            var material = new THREE.MeshPhongMaterial({ 
-                color: 0x16213E, 
+            var material = new THREE.MeshPhongMaterial({
+                color: 0x16213E,
                 shininess: 100,
                 flatShading: true
             });
@@ -8208,8 +8208,8 @@ function viewModel(id, name, type, description) {
         } else if (type === 'dodecahedron') {
             // Create a 3D dodecahedron
             var geometry = new THREE.DodecahedronGeometry(1.5);
-            var material = new THREE.MeshPhongMaterial({ 
-                color: 0xE94560, 
+            var material = new THREE.MeshPhongMaterial({
+                color: 0xE94560,
                 shininess: 100,
                 flatShading: true
             });
@@ -8220,8 +8220,8 @@ function viewModel(id, name, type, description) {
         } else if (type === 'icosahedron') {
             // Create a 3D icosahedron
             var geometry = new THREE.IcosahedronGeometry(1.5);
-            var material = new THREE.MeshPhongMaterial({ 
-                color: 0x533483, 
+            var material = new THREE.MeshPhongMaterial({
+                color: 0x533483,
                 shininess: 100,
                 flatShading: true
             });
@@ -8232,7 +8232,7 @@ function viewModel(id, name, type, description) {
         } else {
             // Default: Create a combined shape (cube + sphere)
             var group = new THREE.Group();
-            
+
             var cubeGeom = new THREE.BoxGeometry(1.5, 1.5, 1.5);
             var cubeMat = new THREE.MeshPhongMaterial({ color: 0xE94560, shininess: 100, transparent: true, opacity: 0.8 });
             var cube = new THREE.Mesh(cubeGeom, cubeMat);
@@ -8240,29 +8240,29 @@ function viewModel(id, name, type, description) {
             var cubeLine = new THREE.LineSegments(cubeEdges, new THREE.LineBasicMaterial({ color: 0xffffff }));
             cube.add(cubeLine);
             group.add(cube);
-            
+
             var sphereGeom = new THREE.SphereGeometry(1.1, 32, 32);
             var sphereMat = new THREE.MeshPhongMaterial({ color: 0x0F3460, shininess: 100, transparent: true, opacity: 0.6 });
             var sphere = new THREE.Mesh(sphereGeom, sphereMat);
             group.add(sphere);
-            
+
             mesh = group;
         }
-        
+
         scene.add(mesh);
         camera.position.z = 5;
-        
+
         // Mouse interaction for rotation
         var isDragging = false;
         var previousMousePosition = { x: 0, y: 0 };
         var rotationSpeed = { x: 0.005, y: 0.01 };
-        
-        renderer.domElement.addEventListener('mousedown', function(e) {
+
+        renderer.domElement.addEventListener('mousedown', function (e) {
             isDragging = true;
             previousMousePosition = { x: e.clientX, y: e.clientY };
         });
-        
-        renderer.domElement.addEventListener('mousemove', function(e) {
+
+        renderer.domElement.addEventListener('mousemove', function (e) {
             if (isDragging) {
                 var deltaMove = {
                     x: e.clientX - previousMousePosition.x,
@@ -8273,22 +8273,22 @@ function viewModel(id, name, type, description) {
                 previousMousePosition = { x: e.clientX, y: e.clientY };
             }
         });
-        
-        renderer.domElement.addEventListener('mouseup', function() {
+
+        renderer.domElement.addEventListener('mouseup', function () {
             isDragging = false;
         });
-        
-        renderer.domElement.addEventListener('mouseleave', function() {
+
+        renderer.domElement.addEventListener('mouseleave', function () {
             isDragging = false;
         });
-        
+
         // Touch support for mobile
-        renderer.domElement.addEventListener('touchstart', function(e) {
+        renderer.domElement.addEventListener('touchstart', function (e) {
             isDragging = true;
             previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         });
-        
-        renderer.domElement.addEventListener('touchmove', function(e) {
+
+        renderer.domElement.addEventListener('touchmove', function (e) {
             if (isDragging) {
                 var deltaMove = {
                     x: e.touches[0].clientX - previousMousePosition.x,
@@ -8299,11 +8299,11 @@ function viewModel(id, name, type, description) {
                 previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
             }
         });
-        
-        renderer.domElement.addEventListener('touchend', function() {
+
+        renderer.domElement.addEventListener('touchend', function () {
             isDragging = false;
         });
-        
+
         // Animation loop
         function animate() {
             current3DAnimationId = requestAnimationFrame(animate);
@@ -8314,7 +8314,7 @@ function viewModel(id, name, type, description) {
             renderer.render(scene, camera);
         }
         animate();
-        
+
     } else {
         // Fallback if Three.js is not available - use CSS 3D
         var shape3D = document.createElement('div');
@@ -8323,7 +8323,7 @@ function viewModel(id, name, type, description) {
         shape3D.style.cssText = 'width: 150px; height: 150px; background: linear-gradient(135deg, #E94560, #0F3460); border-radius: 10px; animation: rotateCube 4s infinite linear; margin: 50px auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: bold; transform-style: preserve-3d; box-shadow: 0 0 30px rgba(233,69,96,0.5);';
         shape3D.innerHTML = '<span style="font-size: 60px;">&#9632;</span>';
         modelContainer.appendChild(shape3D);
-        
+
         if (!document.getElementById('model-animations')) {
             var style = document.createElement('style');
             style.id = 'model-animations';
@@ -8331,12 +8331,12 @@ function viewModel(id, name, type, description) {
             document.head.appendChild(style);
         }
     }
-    
+
     document.getElementById('model-text').textContent = 'Drag to rotate (Interactive 3D Model)';
 }
 
 function backToChapterDetail() {
-    document.querySelectorAll('.content-section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.content-section').forEach(function (s) { s.classList.remove('active'); });
     document.getElementById('chapter-content-section').classList.add('active');
 }
 
@@ -8360,7 +8360,7 @@ function downloadPDF(chapterId) {
 
 function openAIAssistant(chapterId) {
     appState.aiMessages = [];
-    var chapter = chapters.find(function(c) { return c.id === chapterId; });
+    var chapter = chapters.find(function (c) { return c.id === chapterId; });
     appState.aiMessages.push({ role: 'assistant', content: 'Hello! I am your AI assistant. Ask me any questions about Chapter ' + chapterId + ': ' + chapter.title + '!' });
     showSection('ai-assistant');
     renderAIMessages();
@@ -8372,7 +8372,7 @@ function showTopicDetail(name, content) {
 
 // Override init function
 var originalInit = init;
-init = function() {
+init = function () {
     loadState();
     var token = localStorage.getItem('authToken');
     var userData = localStorage.getItem('userData');
@@ -8395,19 +8395,19 @@ init = function() {
 
 // Override showSection
 var originalShowSection = showSection;
-showSection = function(section) {
-    document.querySelectorAll('.content-section').forEach(function(s) { s.classList.remove('active'); });
-    document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
-    var sectionMap = { 
-        'chapters': 'chapters-section', 
-        'progress': 'progress-section', 
-        'final-exam': 'final-exam-section', 
+showSection = function (section) {
+    document.querySelectorAll('.content-section').forEach(function (s) { s.classList.remove('active'); });
+    document.querySelectorAll('.nav-tab').forEach(function (t) { t.classList.remove('active'); });
+    var sectionMap = {
+        'chapters': 'chapters-section',
+        'progress': 'progress-section',
+        'final-exam': 'final-exam-section',
         'certificates': 'certificates-section',
-        'certificate': 'certificates-section', 
+        'certificate': 'certificates-section',
         '3d-models': '3d-models-section',
-        'chat': 'chat-section', 
-        'ai-assistant': 'ai-assistant-section', 
-        'admin': 'admin-section' 
+        'chat': 'chat-section',
+        'ai-assistant': 'ai-assistant-section',
+        'admin': 'admin-section'
     };
     var sectionId = sectionMap[section];
     if (sectionId) { document.getElementById(sectionId).classList.add('active'); }
@@ -8423,16 +8423,16 @@ showSection = function(section) {
 
 // Override renderChapterContent to add resources
 var originalRenderChapterContent = renderChapterContent;
-renderChapterContent = function() {
+renderChapterContent = function () {
     var chapter = appState.currentChapter;
-    document.querySelectorAll('.content-section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.content-section').forEach(function (s) { s.classList.remove('active'); });
     document.getElementById('chapter-content-section').classList.add('active');
-    
-    var topicsHtml = chapter.topics.map(function(topic) {
+
+    var topicsHtml = chapter.topics.map(function (topic) {
         return '<div class="topic" onclick="showTopicDetail(\'' + topic.name.replace(/'/g, "\\'") + '\', \'' + topic.content.replace(/'/g, "\\'") + '\')"><h3>' + topic.name + '</h3><p>' + topic.content + '</p></div>';
     }).join('');
-    
-    document.getElementById('chapter-content').innerHTML = 
+
+    document.getElementById('chapter-content').innerHTML =
         '<button class="btn btn-secondary" onclick="backToChapters()" style="margin-bottom: 20px;">Back to Chapters</button>' +
         '<h2 class="section-title">Chapter ' + chapter.number + ': ' + chapter.title + '</h2>' +
         '<div class="chapter-content">' + topicsHtml + '</div>' +
@@ -8472,7 +8472,7 @@ function selectChatUser(userId, userName) {
     selectedUserId = userId;
     selectedUserName = userName;
     document.getElementById('admin-user-select').value = userId;
-    
+
     // Update chat header
     var chatHeader = document.getElementById('chat-header');
     if (chatHeader) {
@@ -8482,19 +8482,19 @@ function selectChatUser(userId, userName) {
             '<button onclick="adminVideoCall()" style="padding: 8px 15px; background: linear-gradient(135deg, #ff6600, #cc3300); border: none; border-radius: 20px; color: #fff; cursor: pointer; font-size: 12px;">VIDEO</button>' +
             '</div>';
     }
-    
+
     // Highlight selected user in list
     var userItems = document.querySelectorAll('.chat-user-item');
-    userItems.forEach(function(item) {
+    userItems.forEach(function (item) {
         item.style.background = item.dataset.userId == userId ? 'rgba(0,255,255,0.2)' : 'transparent';
     });
-    
+
     // Load chat history for this user
     loadChatHistory(userId);
-    
+
     // Start auto-refresh for this chat
     if (chatRefreshInterval) clearInterval(chatRefreshInterval);
-    chatRefreshInterval = setInterval(function() {
+    chatRefreshInterval = setInterval(function () {
         if (selectedUserId) loadChatHistory(selectedUserId);
     }, 3000);
 }
@@ -8503,12 +8503,12 @@ function selectChatUser(userId, userName) {
 function loadChatHistory(userId) {
     fetch(API_URL + '/api/admin/chat/' + userId, {
         headers: { 'Authorization': 'Bearer ' + appState.authToken }
-    }).then(function(response) {
+    }).then(function (response) {
         return response.json();
-    }).then(function(data) {
+    }).then(function (data) {
         chatMessages = data.messages || [];
         renderChatMessages();
-    }).catch(function(e) {
+    }).catch(function (e) {
         console.error('Load chat error:', e);
     });
 }
@@ -8517,16 +8517,16 @@ function loadChatHistory(userId) {
 function renderChatMessages() {
     var chatDiv = document.getElementById('admin-chat-messages');
     if (!chatDiv) return;
-    
+
     if (chatMessages.length === 0) {
         chatDiv.innerHTML = '<div style="text-align: center; color: #888; padding: 50px;">No messages yet. Start the conversation!</div>';
         return;
     }
-    
-    chatDiv.innerHTML = chatMessages.map(function(msg) {
+
+    chatDiv.innerHTML = chatMessages.map(function (msg) {
         var isAdmin = msg.is_admin_reply;
-        var time = new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        
+        var time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
         if (isAdmin) {
             // Admin message - right side (green bubble like WhatsApp)
             return '<div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">' +
@@ -8543,7 +8543,7 @@ function renderChatMessages() {
                 '</div></div>';
         }
     }).join('');
-    
+
     // Scroll to bottom
     chatDiv.scrollTop = chatDiv.scrollHeight;
 }
@@ -8552,13 +8552,13 @@ function renderChatMessages() {
 function populateChatUserList(users) {
     var userListDiv = document.getElementById('chat-user-list');
     if (!userListDiv) return;
-    
+
     if (!users || users.length === 0) {
         userListDiv.innerHTML = '<div style="color: #888; text-align: center; padding: 20px;">No students registered yet</div>';
         return;
     }
-    
-    userListDiv.innerHTML = users.map(function(user) {
+
+    userListDiv.innerHTML = users.map(function (user) {
         var isSelected = selectedUserId == user.id;
         return '<div class="chat-user-item" data-user-id="' + user.id + '" onclick="selectChatUser(' + user.id + ', \'' + user.name.replace(/'/g, "\\'") + '\')" style="padding: 12px; cursor: pointer; border-bottom: 1px solid rgba(0,255,255,0.1); background: ' + (isSelected ? 'rgba(0,255,255,0.2)' : 'transparent') + '; transition: background 0.2s;">' +
             '<div style="color: #fff; font-weight: bold; margin-bottom: 3px;">' + user.name + '</div>' +
@@ -8572,7 +8572,7 @@ function adminSendReply() {
     var replyInput = document.getElementById('admin-message');
     var userId = userSelect.value || selectedUserId;
     var message = replyInput.value.trim();
-    
+
     if (!userId) {
         alert('Please select a user to reply to.');
         return;
@@ -8581,13 +8581,13 @@ function adminSendReply() {
         alert('Please enter a message.');
         return;
     }
-    
+
     // Send reply via API
     fetch(API_URL + '/api/admin/reply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + appState.authToken },
         body: JSON.stringify({ user_id: parseInt(userId), message: message })
-    }).then(function(response) {
+    }).then(function (response) {
         if (response.ok) {
             replyInput.value = '';
             // Reload chat to show new message
@@ -8595,7 +8595,7 @@ function adminSendReply() {
         } else {
             alert('Failed to send reply. Please try again.');
         }
-    }).catch(function(e) {
+    }).catch(function (e) {
         console.error('Admin reply error:', e);
         alert('Network error. Please try again.');
     });
@@ -8604,12 +8604,12 @@ function adminSendReply() {
 function adminVoiceCall() {
     var userSelect = document.getElementById('admin-user-select');
     var userId = userSelect.value;
-    
+
     if (!userId) {
         alert('Please select a user to call.');
         return;
     }
-    
+
     // Use real WebRTC voice call
     initWebRTCCall(parseInt(userId), 'audio');
 }
@@ -8617,12 +8617,12 @@ function adminVoiceCall() {
 function adminVideoCall() {
     var userSelect = document.getElementById('admin-user-select');
     var userId = userSelect.value;
-    
+
     if (!userId) {
         alert('Please select a user to call.');
         return;
     }
-    
+
     // Use real WebRTC video call
     initWebRTCCall(parseInt(userId), 'video');
 }
@@ -8630,12 +8630,12 @@ function adminVideoCall() {
 function adminGeminiReply() {
     var userSelect = document.getElementById('admin-user-select');
     var userId = userSelect.value;
-    
+
     if (!userId) {
         alert('Please select a user first.');
         return;
     }
-    
+
     // Get the last message from this user
     var lastMessage = '';
     var messagesDiv = document.getElementById('admin-messages');
@@ -8646,28 +8646,28 @@ function adminGeminiReply() {
             if (lastMessage) lastMessage = lastMessage.textContent;
         }
     }
-    
+
     if (!lastMessage) {
         lastMessage = 'Hello, how can I help you with NCERT Class 6 Mathematics?';
     }
-    
+
     // Generate AI response
     alert('Generating Gemini AI response...');
-    
+
     fetch(API_URL + '/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + appState.authToken },
         body: JSON.stringify({ message: 'Generate a helpful response to this student question: ' + lastMessage, chapter_id: null })
-    }).then(function(response) {
+    }).then(function (response) {
         return response.json();
-    }).then(function(data) {
+    }).then(function (data) {
         if (data.response) {
             document.getElementById('admin-reply-input').value = data.response;
             alert('Gemini AI response generated! You can edit it before sending.');
         } else {
             alert('Could not generate AI response. Please try again.');
         }
-    }).catch(function(e) {
+    }).catch(function (e) {
         console.error('Gemini error:', e);
         alert('Error generating AI response. Please try again.');
     });
@@ -8675,14 +8675,14 @@ function adminGeminiReply() {
 
 // Override renderAdminDashboard to include user dropdown
 var originalRenderAdminDashboard = renderAdminDashboard;
-renderAdminDashboard = function(data) {
-    document.getElementById('admin-stats').innerHTML = 
+renderAdminDashboard = function (data) {
+    document.getElementById('admin-stats').innerHTML =
         '<div class="admin-stat-card"><div class="admin-stat-value">' + (data.total_users || 0) + '</div><div class="admin-stat-label">Total Users</div></div>' +
         '<div class="admin-stat-card"><div class="admin-stat-value">' + (data.active_users || 0) + '</div><div class="admin-stat-label">Active Today</div></div>' +
         '<div class="admin-stat-card"><div class="admin-stat-value">' + (data.message_count || 0) + '</div><div class="admin-stat-label">Total Messages</div></div>' +
         '<div class="admin-stat-card"><div class="admin-stat-value">' + ((data.platform_stats && data.platform_stats.length) || 0) + '</div><div class="admin-stat-label">Platforms</div></div>' +
         '<div class="admin-stat-card" style="background:linear-gradient(135deg,#E94560,#FF6B6B);"><div class="admin-stat-value">' + (data.users_in_exam || 0) + '</div><div class="admin-stat-label">In Exam Now</div></div>';
-    
+
     // Screen Sharing Monitoring Section
     var screenMonitorDiv = document.getElementById('screen-monitor-section');
     if (!screenMonitorDiv) {
@@ -8694,12 +8694,12 @@ renderAdminDashboard = function(data) {
             adminStats.parentNode.insertBefore(screenMonitorDiv, adminStats.nextSibling);
         }
     }
-    
-    var examUsers = (data.users || []).filter(function(u) { return u.is_in_exam; });
+
+    var examUsers = (data.users || []).filter(function (u) { return u.is_in_exam; });
     screenMonitorDiv.innerHTML = '<h3 style="color:#E94560;margin-bottom:15px;display:flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;background:#E94560;border-radius:50%;animation:pulse 1.5s infinite;"></span> Screen Sharing Monitor</h3>' +
-        (examUsers.length > 0 ? 
+        (examUsers.length > 0 ?
             '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px;">' +
-            examUsers.map(function(user) {
+            examUsers.map(function (user) {
                 return '<div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:15px;border:1px solid rgba(233,69,96,0.5);">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
                     '<span style="color:#fff;font-weight:bold;">' + user.name + '</span>' +
@@ -8709,7 +8709,7 @@ renderAdminDashboard = function(data) {
                     '<button onclick="viewUserScreen(' + user.id + ')" style="margin-top:10px;width:100%;padding:8px;background:linear-gradient(135deg,#8B5CF6,#EC4899);border:none;border-radius:8px;color:#fff;cursor:pointer;font-size:0.85em;">View Screen</button></div>';
             }).join('') + '</div>' :
             '<p style="color:#888;text-align:center;padding:20px;">No students currently taking exams. When students start exams with screen sharing enabled, they will appear here.</p>');
-    
+
     // Add Remove All Accounts button
     var removeAllDiv = document.getElementById('remove-all-accounts-section');
     if (!removeAllDiv) {
@@ -8727,17 +8727,17 @@ renderAdminDashboard = function(data) {
     var tbody = document.getElementById('users-table');
     if (tbody && data.users) {
         adminUsers = data.users;
-        tbody.innerHTML = data.users.map(function(user) {
+        tbody.innerHTML = data.users.map(function (user) {
             return '<tr><td>' + user.name + '</td><td>' + user.username + '</td><td>' + (user.platform || 'N/A') + '</td><td>' + (user.completed_chapters || 0) + '/10</td><td>' + (user.last_login ? new Date(user.last_login).toLocaleString() : 'Never') + '</td><td><button class="admin-action-btn unlock" onclick="adminAction(' + user.id + ', \'unlock_all\')">Unlock All</button><button class="admin-action-btn reset" onclick="adminAction(' + user.id + ', \'reset_progress\')">Reset</button><button class="admin-action-btn" onclick="adminAction(' + user.id + ', \'enable_retest\')" style="background:#FF9800;">Retest</button><button class="admin-action-btn" onclick="removeUserAccount(' + user.id + ', \'' + user.name.replace(/'/g, "\\'") + '\')" style="background:#DC2626;">Remove</button></td></tr>';
         }).join('');
-        
+
         // Populate WhatsApp-style chat user list
         populateChatUserList(data.users);
     }
-    
+
     var messagesDiv = document.getElementById('admin-messages');
     if (messagesDiv && data.recent_messages) {
-        messagesDiv.innerHTML = data.recent_messages.map(function(msg) {
+        messagesDiv.innerHTML = data.recent_messages.map(function (msg) {
             return '<div style="padding: 15px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 10px;" data-user-id="' + msg.user_id + '">' +
                 '<div style="display: flex; justify-content: space-between; align-items: center;">' +
                 '<div style="color: #E94560; font-size: 0.9em; font-weight: bold;">' + msg.sender_name + '</div>' +
@@ -8759,42 +8759,42 @@ function selectUserForReply(userId, userName) {
 
 // View user screen during exam (screen sharing monitoring)
 function viewUserScreen(userId) {
-    var user = adminUsers ? adminUsers.find(function(u) { return u.id === userId; }) : null;
+    var user = adminUsers ? adminUsers.find(function (u) { return u.id === userId; }) : null;
     var userName = user ? user.name : 'Student';
-    
+
     var modal = document.createElement('div');
     modal.id = 'screen-view-modal';
     modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;';
-    
+
     modal.innerHTML = '<div style="width:90%;max-width:1000px;background:linear-gradient(135deg,#1A1A2E,#16213E);border-radius:15px;overflow:hidden;box-shadow:0 20px 60px rgba(233,69,96,0.3);">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;padding:15px 20px;background:linear-gradient(90deg,#E94560,#FF6B6B);">' +
-            '<h3 style="margin:0;color:#fff;font-size:18px;display:flex;align-items:center;gap:10px;"><span style="width:10px;height:10px;background:#fff;border-radius:50%;animation:pulse 1.5s infinite;"></span> ' + userName + ' - Screen Share</h3>' +
-            '<button onclick="closeScreenView()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:24px;cursor:pointer;padding:5px 15px;border-radius:5px;">X</button>' +
+        '<h3 style="margin:0;color:#fff;font-size:18px;display:flex;align-items:center;gap:10px;"><span style="width:10px;height:10px;background:#fff;border-radius:50%;animation:pulse 1.5s infinite;"></span> ' + userName + ' - Screen Share</h3>' +
+        '<button onclick="closeScreenView()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:24px;cursor:pointer;padding:5px 15px;border-radius:5px;">X</button>' +
         '</div>' +
         '<div style="padding:40px;text-align:center;">' +
-            '<div style="background:rgba(0,0,0,0.5);border-radius:10px;padding:60px;border:2px dashed rgba(233,69,96,0.5);">' +
-                '<div style="font-size:48px;margin-bottom:20px;">🖥️</div>' +
-                '<p style="color:#aaa;font-size:1.1em;margin-bottom:15px;">Screen sharing preview will appear here when the student shares their screen during the exam.</p>' +
-                '<p style="color:#888;font-size:0.9em;">The student is currently taking the exam. Their screen will be visible once they enable screen sharing.</p>' +
-            '</div>' +
-            '<div style="margin-top:20px;display:flex;justify-content:center;gap:15px;flex-wrap:wrap;">' +
-                '<button onclick="requestScreenShare(' + userId + ')" style="padding:12px 25px;background:linear-gradient(135deg,#8B5CF6,#EC4899);border:none;border-radius:25px;color:#fff;cursor:pointer;font-size:14px;">Request Screen Share</button>' +
-                '<button onclick="sendExamWarning(' + userId + ')" style="padding:12px 25px;background:linear-gradient(135deg,#FF9800,#F44336);border:none;border-radius:25px;color:#fff;cursor:pointer;font-size:14px;">Send Warning</button>' +
-            '</div>' +
+        '<div style="background:rgba(0,0,0,0.5);border-radius:10px;padding:60px;border:2px dashed rgba(233,69,96,0.5);">' +
+        '<div style="font-size:48px;margin-bottom:20px;">🖥️</div>' +
+        '<p style="color:#aaa;font-size:1.1em;margin-bottom:15px;">Screen sharing preview will appear here when the student shares their screen during the exam.</p>' +
+        '<p style="color:#888;font-size:0.9em;">The student is currently taking the exam. Their screen will be visible once they enable screen sharing.</p>' +
         '</div>' +
-    '</div>';
-    
+        '<div style="margin-top:20px;display:flex;justify-content:center;gap:15px;flex-wrap:wrap;">' +
+        '<button onclick="requestScreenShare(' + userId + ')" style="padding:12px 25px;background:linear-gradient(135deg,#8B5CF6,#EC4899);border:none;border-radius:25px;color:#fff;cursor:pointer;font-size:14px;">Request Screen Share</button>' +
+        '<button onclick="sendExamWarning(' + userId + ')" style="padding:12px 25px;background:linear-gradient(135deg,#FF9800,#F44336);border:none;border-radius:25px;color:#fff;cursor:pointer;font-size:14px;">Send Warning</button>' +
+        '</div>' +
+        '</div>' +
+        '</div>';
+
     document.body.appendChild(modal);
 }
 
 function adminVoiceCallStudent(userId) {
-    var user = adminUsers ? adminUsers.find(function(u) { return u.id === userId; }) : null;
+    var user = adminUsers ? adminUsers.find(function (u) { return u.id === userId; }) : null;
     var userName = user ? user.name : 'Student';
     alert('Starting voice call with ' + userName + '...');
 }
 
 function adminVideoCallStudent(userId) {
-    var user = adminUsers ? adminUsers.find(function(u) { return u.id === userId; }) : null;
+    var user = adminUsers ? adminUsers.find(function (u) { return u.id === userId; }) : null;
     var userName = user ? user.name : 'Student';
     alert('Starting video call with ' + userName + '...');
 }
@@ -8817,7 +8817,7 @@ function setupAdminFeatures() {
     if (appState.isAdmin) {
         // Initialize progress object if not exists
         if (!appState.progress) appState.progress = {};
-        
+
         // Unlock all chapters for admin
         for (var i = 1; i <= 10; i++) {
             if (!appState.progress[i]) {
@@ -8831,15 +8831,15 @@ function setupAdminFeatures() {
             appState.chapterProgress[i] = 'completed';
             appState.chapterScores[i] = 100;
         }
-        
+
         // Generate certificates for admin if not already present
         if (!appState.certificates) appState.certificates = [];
-        
-        var hasMasterCert = appState.certificates.some(function(c) { return c.type === 'master'; });
+
+        var hasMasterCert = appState.certificates.some(function (c) { return c.type === 'master'; });
         if (!hasMasterCert) {
             // Generate all certificates for admin
             for (var j = 1; j <= 10; j++) {
-                var hasChapterCert = appState.certificates.some(function(c) { return c.type === 'chapter' && c.chapterId === j; });
+                var hasChapterCert = appState.certificates.some(function (c) { return c.type === 'chapter' && c.chapterId === j; });
                 if (!hasChapterCert) {
                     appState.certificates.push({
                         type: 'chapter',
@@ -8850,9 +8850,9 @@ function setupAdminFeatures() {
                     });
                 }
             }
-            
+
             // Add final exam certificate
-            var hasFinalCert = appState.certificates.some(function(c) { return c.type === 'final'; });
+            var hasFinalCert = appState.certificates.some(function (c) { return c.type === 'final'; });
             if (!hasFinalCert) {
                 appState.certificates.push({
                     type: 'final',
@@ -8861,7 +8861,7 @@ function setupAdminFeatures() {
                     studentName: appState.studentName
                 });
             }
-            
+
             // Add master certificate
             appState.certificates.push({
                 type: 'master',
@@ -8869,14 +8869,14 @@ function setupAdminFeatures() {
                 studentName: appState.studentName
             });
         }
-        
+
         saveState();
     }
 }
 
 // Override showMainApp to setup admin features and load theme
 var originalShowMainApp = showMainApp;
-showMainApp = function() {
+showMainApp = function () {
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('main-app').classList.remove('hidden');
     document.getElementById('display-name').textContent = appState.studentName || 'Student';
@@ -8901,12 +8901,12 @@ function toggleTopic(index) {
     expandedTopics[index] = !expandedTopics[index];
     renderChapterContent();
 }
-renderChapterContent = function() {
+renderChapterContent = function () {
     var chapter = appState.currentChapter;
-    document.querySelectorAll('.content-section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.content-section').forEach(function (s) { s.classList.remove('active'); });
     document.getElementById('chapter-content-section').classList.add('active');
-    
-    var topicsHtml = chapter.topics.map(function(topic, index) {
+
+    var topicsHtml = chapter.topics.map(function (topic, index) {
         var isExpanded = expandedTopics[index];
         var displayContent = isExpanded ? topic.content : (topic.content.substring(0, 100) + '...');
         var expandClass = isExpanded ? 'topic-expanded' : '';
@@ -8916,10 +8916,10 @@ renderChapterContent = function() {
             '<div class="topic-header"><h3>' + topic.name + '</h3><span class="topic-arrow">' + arrowIcon + '</span></div>' +
             '<p class="topic-content">' + displayContent + '</p>' + tapText + '</div>';
     }).join('');
-    
+
     var media = chapterMedia[chapter.id] || {};
     var mediaHtml = '<div class="media-section">';
-    
+
     // Video Card
     if (media.videoUrl) {
         mediaHtml += '<div class="media-card" onclick="openVideo(' + chapter.id + ')">' +
@@ -8932,7 +8932,7 @@ renderChapterContent = function() {
             '<div class="media-card-title">Video (Coming Soon)</div>' +
             '<div class="media-card-desc">Video lesson will be available soon</div></div>';
     }
-    
+
     // PPT Card
     if (media.pptUrl) {
         mediaHtml += '<div class="media-card" onclick="openPPT(' + chapter.id + ')">' +
@@ -8945,7 +8945,7 @@ renderChapterContent = function() {
             '<div class="media-card-title">PPT (Coming Soon)</div>' +
             '<div class="media-card-desc">Presentation will be available soon</div></div>';
     }
-    
+
     // PDF Card (NCERT Textbook)
     if (media.pdfUrl) {
         mediaHtml += '<div class="media-card" onclick="openPDF(' + chapter.id + ')">' +
@@ -8958,10 +8958,10 @@ renderChapterContent = function() {
             '<div class="media-card-title">PDF (Coming Soon)</div>' +
             '<div class="media-card-desc">Textbook chapter will be available soon</div></div>';
     }
-    
+
     mediaHtml += '</div>';
-    
-    document.getElementById('chapter-content').innerHTML = 
+
+    document.getElementById('chapter-content').innerHTML =
         '<button class="btn btn-secondary" onclick="backToChapters()" style="margin-bottom: 20px;">Back to Chapters</button>' +
         '<h2 class="section-title">Chapter ' + chapter.number + ': ' + chapter.title + '</h2>' +
         '<div class="chapter-content">' + topicsHtml + '</div>' +
@@ -8982,64 +8982,64 @@ function openVideo(chapterId) {
     }
 }
 
-// Inbuilt Video Player Modal - YouTube-style with red progress bar
+// unbuilt Video Player Modal - YouTube-style with red progress bar
 function showVideoPlayer(chapterId, title, videoUrl) {
     var modal = document.createElement('div');
     modal.id = 'video-player-modal';
     modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:10000;display:flex;flex-direction:column;';
-    
+
     // Check if it's a Google Drive URL
     var isGoogleDrive = videoUrl.includes('drive.google.com');
-    
+
     if (isGoogleDrive) {
         // Use iframe for Google Drive videos
         modal.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 15px;background:linear-gradient(to bottom,rgba(0,0,0,0.9),transparent);position:absolute;top:0;left:0;right:0;z-index:10;">' +
             '<span style="color:#fff;font-size:16px;">' + title + '</span>' +
             '<button onclick="closeVideoPlayer()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;">X</button>' +
-        '</div>' +
-        '<iframe src="' + videoUrl + '" style="width:100%;height:100%;border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+            '</div>' +
+            '<iframe src="' + videoUrl + '" style="width:100%;height:100%;border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
     } else {
         // YouTube-style HTML5 video player
         modal.innerHTML = '<div id="yt-player-wrapper" style="width:100%;height:100%;position:relative;background:#000;" onclick="ytTogglePlay(event)">' +
             '<video id="yt-video" style="width:100%;height:100%;object-fit:contain;background:#000;">' +
-                '<source src="' + videoUrl + '" type="video/mp4">' +
+            '<source src="' + videoUrl + '" type="video/mp4">' +
             '</video>' +
             '<div id="yt-play-btn" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70px;height:70px;background:rgba(0,0,0,0.6);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:3px solid rgba(255,255,255,0.8);">' +
-                '<svg viewBox="0 0 24 24" style="width:30px;height:30px;fill:#fff;margin-left:4px;"><path d="M8 5v14l11-7z"/></svg>' +
+            '<svg viewBox="0 0 24 24" style="width:30px;height:30px;fill:#fff;margin-left:4px;"><path d="M8 5v14l11-7z"/></svg>' +
             '</div>' +
             '<div id="yt-controls" style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,0.8),transparent);padding:10px 0 0 0;">' +
-                '<div id="yt-progress-container" style="width:100%;height:4px;background:rgba(255,255,255,0.3);cursor:pointer;" onclick="ytSeek(event)">' +
-                    '<div id="yt-progress-bar" style="height:100%;background:#ff0000;width:0%;position:relative;">' +
-                        '<div style="position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;background:#fff;border-radius:50%;"></div>' +
-                    '</div>' +
-                '</div>' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;">' +
-                    '<div style="display:flex;align-items:center;gap:15px;">' +
-                        '<button onclick="ytTogglePlayBtn()" style="background:none;border:none;cursor:pointer;padding:5px;">' +
-                            '<svg id="yt-play-icon" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;"><path d="M8 5v14l11-7z"/></svg>' +
-                            '<svg id="yt-pause-icon" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>' +
-                        '</button>' +
-                        '<span style="color:#fff;font-size:14px;"><span id="yt-current-time">0:00</span> / <span id="yt-duration">0:00</span></span>' +
-                    '</div>' +
-                    '<div style="display:flex;align-items:center;gap:15px;">' +
-                        '<button onclick="ytToggleMute()" style="background:none;border:none;cursor:pointer;padding:5px;">' +
-                            '<svg id="yt-volume-icon" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>' +
-                            '<svg id="yt-mute-icon" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;display:none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>' +
-                        '</button>' +
-                        '<button onclick="ytToggleFullscreen()" style="background:none;border:none;cursor:pointer;padding:5px;">' +
-                            '<svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>' +
-                        '</button>' +
-                        '<button onclick="closeVideoPlayer()" style="background:none;border:none;cursor:pointer;padding:5px;">' +
-                            '<svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>' +
-                        '</button>' +
-                    '</div>' +
-                '</div>' +
+            '<div id="yt-progress-container" style="width:100%;height:4px;background:rgba(255,255,255,0.3);cursor:pointer;" onclick="ytSeek(event)">' +
+            '<div id="yt-progress-bar" style="height:100%;background:#ff0000;width:0%;position:relative;">' +
+            '<div style="position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;background:#fff;border-radius:50%;"></div>' +
             '</div>' +
-        '</div>';
+            '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;">' +
+            '<div style="display:flex;align-items:center;gap:15px;">' +
+            '<button onclick="ytTogglePlayBtn()" style="background:none;border:none;cursor:pointer;padding:5px;">' +
+            '<svg id="yt-play-icon" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;"><path d="M8 5v14l11-7z"/></svg>' +
+            '<svg id="yt-pause-icon" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>' +
+            '</button>' +
+            '<span style="color:#fff;font-size:14px;"><span id="yt-current-time">0:00</span> / <span id="yt-duration">0:00</span></span>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:15px;">' +
+            '<button onclick="ytToggleMute()" style="background:none;border:none;cursor:pointer;padding:5px;">' +
+            '<svg id="yt-volume-icon" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>' +
+            '<svg id="yt-mute-icon" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;display:none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>' +
+            '</button>' +
+            '<button onclick="ytToggleFullscreen()" style="background:none;border:none;cursor:pointer;padding:5px;">' +
+            '<svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>' +
+            '</button>' +
+            '<button onclick="closeVideoPlayer()" style="background:none;border:none;cursor:pointer;padding:5px;">' +
+            '<svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>' +
+            '</button>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
     }
-    
+
     document.body.appendChild(modal);
-    
+
     if (!isGoogleDrive) {
         var video = document.getElementById('yt-video');
         var playBtn = document.getElementById('yt-play-btn');
@@ -9048,15 +9048,15 @@ function showVideoPlayer(chapterId, title, videoUrl) {
         var progressBar = document.getElementById('yt-progress-bar');
         var currentTimeEl = document.getElementById('yt-current-time');
         var durationEl = document.getElementById('yt-duration');
-        
-        video.onplay = function() { playBtn.style.display = 'none'; playIcon.style.display = 'none'; pauseIcon.style.display = 'block'; };
-        video.onpause = function() { playBtn.style.display = 'flex'; playIcon.style.display = 'block'; pauseIcon.style.display = 'none'; };
-        video.ontimeupdate = function() { 
+
+        video.onplay = function () { playBtn.style.display = 'none'; playIcon.style.display = 'none'; pauseIcon.style.display = 'block'; };
+        video.onpause = function () { playBtn.style.display = 'flex'; playIcon.style.display = 'block'; pauseIcon.style.display = 'none'; };
+        video.ontimeupdate = function () {
             var percent = (video.currentTime / video.duration) * 100;
             progressBar.style.width = percent + '%';
             currentTimeEl.textContent = ytFormatTime(video.currentTime);
         };
-        video.onloadedmetadata = function() { durationEl.textContent = ytFormatTime(video.duration); };
+        video.onloadedmetadata = function () { durationEl.textContent = ytFormatTime(video.duration); };
     }
 }
 
@@ -9137,7 +9137,7 @@ function openPPT(chapterId) {
     if (media && media.pptUrl) {
         // Check if it's a Google Drive URL
         var isGoogleDrive = media.pptUrl.includes('drive.google.com');
-        
+
         if (isGoogleDrive) {
             // Show PPT in modal with iframe
             showPPTViewer(chapterId, media.pptTitle || media.title, media.pptUrl);
@@ -9159,17 +9159,17 @@ function showPPTViewer(chapterId, title, pptUrl) {
     var modal = document.createElement('div');
     modal.id = 'ppt-viewer-modal';
     modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;';
-    
+
     modal.innerHTML = '<div style="width:90%;max-width:1000px;height:85vh;background:linear-gradient(135deg,#1A1A2E,#16213E);border-radius:15px;overflow:hidden;box-shadow:0 20px 60px rgba(139,92,246,0.3);display:flex;flex-direction:column;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;padding:15px 20px;background:linear-gradient(90deg,#8B5CF6,#EC4899);">' +
-            '<h3 style="margin:0;color:#fff;font-size:18px;">Chapter ' + chapterId + ': ' + title + ' - Presentation</h3>' +
-            '<button onclick="closePPTViewer()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:24px;cursor:pointer;padding:5px 15px;border-radius:5px;">X</button>' +
+        '<h3 style="margin:0;color:#fff;font-size:18px;">Chapter ' + chapterId + ': ' + title + ' - Presentation</h3>' +
+        '<button onclick="closePPTViewer()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:24px;cursor:pointer;padding:5px 15px;border-radius:5px;">X</button>' +
         '</div>' +
         '<div style="flex:1;padding:10px;">' +
-            '<iframe src="' + pptUrl + '" style="width:100%;height:100%;border:none;border-radius:10px;" allowfullscreen></iframe>' +
+        '<iframe src="' + pptUrl + '" style="width:100%;height:100%;border:none;border-radius:10px;" allowfullscreen></iframe>' +
         '</div>' +
-    '</div>';
-    
+        '</div>';
+
     document.body.appendChild(modal);
 }
 
@@ -9202,24 +9202,24 @@ function removeAllAccounts() {
     if (!confirm('FINAL WARNING: This will permanently delete ALL user accounts except admin. Are you absolutely sure?')) {
         return;
     }
-    
+
     fetch(API_URL + '/api/admin/reset-system', {
         method: 'DELETE',
         headers: { 'Authorization': 'Bearer ' + appState.authToken }
     })
-    .then(function(response) { return response.json(); })
-    .then(function(data) {
-        if (data.status === 'success') {
-            alert('Success! Deleted ' + data.deleted_count + ' accounts. Only admin account remains.');
-            loadAdminDashboard();
-        } else {
-            alert('Error: Failed to delete accounts');
-        }
-    })
-    .catch(function(error) {
-        console.error('Error:', error);
-        alert('Network error. Please try again.');
-    });
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+            if (data.status === 'success') {
+                alert('Success! Deleted ' + data.deleted_count + ' accounts. Only admin account remains.');
+                loadAdminDashboard();
+            } else {
+                alert('Error: Failed to delete accounts');
+            }
+        })
+        .catch(function (error) {
+            console.error('Error:', error);
+            alert('Network error. Please try again.');
+        });
 }
 
 // Remove individual user account
@@ -9227,32 +9227,32 @@ function removeUserAccount(userId, userName) {
     if (!confirm('Are you sure you want to permanently delete ' + userName + '\'s account?\n\nThis will remove all their data and cannot be undone.')) {
         return;
     }
-    
+
     fetch(API_URL + '/api/admin/action', {
         method: 'POST',
-        headers: { 
+        headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + appState.authToken 
+            'Authorization': 'Bearer ' + appState.authToken
         },
         body: JSON.stringify({ user_id: userId, action: 'delete_account' })
     })
-    .then(function(response) { return response.json(); })
-    .then(function(data) {
-        if (data.status === 'success') {
-            alert(userName + '\'s account has been removed.');
-            loadAdminDashboard();
-        } else {
-            alert('Error: Failed to delete account');
-        }
-    })
-    .catch(function(error) {
-        console.error('Error:', error);
-        alert('Network error. Please try again.');
-    });
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+            if (data.status === 'success') {
+                alert(userName + '\'s account has been removed.');
+                loadAdminDashboard();
+            } else {
+                alert('Error: Failed to delete account');
+            }
+        })
+        .catch(function (error) {
+            console.error('Error:', error);
+            alert('Network error. Please try again.');
+        });
 }
 
 // Load theme on startup
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     loadTheme();
 });
 
